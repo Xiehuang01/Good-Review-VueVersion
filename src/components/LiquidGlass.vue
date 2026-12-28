@@ -2,7 +2,7 @@
   <component
     :is="tag"
     ref="rootEl"
-    :class="['liquid-glass', svgMode ? 'liquid-glass--svg' : 'liquid-glass--fallback']"
+    :class="['liquid-glass', svgMode && maps ? 'liquid-glass--svg' : 'liquid-glass--fallback']"
     :style="rootStyle"
   >
     <!-- Per-instance SVG filter (Chromium only): refraction + specular rim -->
@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue'
 import { buildGlassMaps, glassBlurPx, supportsSvgBackdrop, type GlassFilterMaps, type SurfaceKind } from '../utils/liquidGlass'
 
 const props = withDefaults(
@@ -85,20 +85,20 @@ const props = withDefaults(
   {
     tag: 'div',
     radius: 'pill',
-    thickness: 80,
-    bezel: 28,
+    thickness: 76,
+    bezel: 26,
     ior: 3,
     scaleRatio: 1,
-    blur: 1,
-    specularOpacity: 0.5,
-    specularSaturation: 4,
+    blur: 0.55,
+    specularOpacity: 0.72,
+    specularSaturation: 5.5,
     surface: 'convex_squircle',
     tint: 'rgba(255, 255, 255, 0.12)',
     forceFallback: false,
   },
 )
 
-const rootEl = ref<HTMLElement | { $el: HTMLElement } | null>(null)
+const rootEl = ref<HTMLElement | ComponentPublicInstance | null>(null)
 const size = ref({ w: 0, h: 0 })
 const maps = shallowRef<GlassFilterMaps | null>(null)
 const svgMode = ref(false)
@@ -118,13 +118,18 @@ const rootStyle = computed(() => ({
 }))
 
 function el(): HTMLElement | null {
-  const r = rootEl.value as any
-  return r ? (r.$el ?? r) : null
+  const r = rootEl.value
+  if (!r) return null
+  if (r instanceof HTMLElement) return r
+  return r.$el instanceof HTMLElement ? r.$el : null
 }
 
 let raf = 0
 function rebuild() {
-  if (!svgMode.value) return
+  if (!svgMode.value) {
+    maps.value = null
+    return
+  }
   const { w, h } = size.value
   maps.value = buildGlassMaps({
     width: w,
@@ -142,9 +147,18 @@ function scheduleRebuild() {
   raf = requestAnimationFrame(rebuild)
 }
 
+function updateSvgMode(force: boolean) {
+  const next = !force && supportsSvgBackdrop()
+  svgMode.value = next
+  if (!next) {
+    cancelAnimationFrame(raf)
+    maps.value = null
+  }
+}
+
 let ro: ResizeObserver | null = null
 onMounted(() => {
-  svgMode.value = !props.forceFallback && supportsSvgBackdrop()
+  updateSvgMode(props.forceFallback)
   const node = el()
   if (!node) return
   const measure = () => {
@@ -158,6 +172,8 @@ onMounted(() => {
     ro.observe(node)
   }
 })
+
+watch(() => props.forceFallback, updateSvgMode)
 
 watch(
   () => [size.value, svgMode.value, props.radius, props.thickness, props.bezel, props.ior, props.scaleRatio, props.surface],

@@ -1,180 +1,317 @@
 <template>
   <div class="max-w-6xl mx-auto space-y-8">
-    <h2 class="text-4xl font-black text-slate-800/90 drop-shadow-sm flex items-center gap-3">
+    <h2 class="text-4xl font-black tracking-tight text-slate-800/90 drop-shadow-sm flex items-center gap-3">
       {{ t('dashboard.title') }}
     </h2>
-    
-    <LiquidGlass v-if="banks.length === 0" :radius="48" :bezel="30" tint="rgba(255, 255, 255, 0.32)" class="text-center py-20 animate-glass-in">
-      <div class="bg-white/50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl border border-white/50 backdrop-blur-sm">
-        <Layers :size="48" class="text-brand-400" />
+
+    <LiquidGlass
+      v-if="banks.length === 0"
+      :radius="36"
+      :thickness="76"
+      :bezel="26"
+      :blur="0.55"
+      :specular-opacity="0.75"
+      :specular-saturation="5.5"
+      tint="rgba(255, 255, 255, 0.32)"
+      class="text-center py-20 animate-glass-in"
+    >
+      <div
+        :class="[
+          'w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl border',
+          hasPhotoBg
+            ? 'bg-white/15 border-white/25 text-brand-300'
+            : 'bg-white/60 border-white/70 text-brand-400'
+        ]"
+      >
+        <Layers :size="48" />
       </div>
       <h2 class="text-3xl font-bold text-slate-800 mb-3">{{ t('dashboard.emptyTitle') }}</h2>
       <p class="text-slate-600 max-w-md mx-auto text-lg font-medium">
         {{ t('dashboard.emptyDesc') }}
       </p>
     </LiquidGlass>
-    
+
     <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       <LiquidGlass
         v-for="bank in banks"
         :key="bank.id"
-        :radius="24"
-        :bezel="20"
+        :radius="26"
+        :thickness="74"
+        :bezel="22"
+        :blur="0.55"
+        :specular-opacity="0.75"
+        :specular-saturation="5.5"
         tint="rgba(255, 255, 255, 0.36)"
         class="p-6 flex flex-col h-full group transition-transform duration-300 hover:-translate-y-1 overflow-hidden"
       >
         <!-- Glossy shine effect -->
-        <div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+        <div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
 
         <div class="flex-1 relative z-10">
           <div class="flex justify-between items-start mb-4">
             <div class="flex items-end gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/50 text-brand-600 flex items-center justify-center shadow-sm backdrop-blur-sm">
-                  <BookOpen :size="22" />
+              <div
+                :class="[
+                  'w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm border',
+                  hasPhotoBg
+                    ? 'bg-white/15 border-white/25 text-brand-200'
+                    : 'bg-brand-50/80 border-brand-200/50 text-brand-600'
+                ]"
+              >
+                <BookOpen :size="22" />
               </div>
-              <div class="px-3 py-1 bg-white/40 text-slate-500 text-xs rounded-lg font-mono font-bold border border-white/40">
-                  {{ new Date(bank.createdAt).toLocaleDateString() }}
+              <div
+                :class="[
+                  'px-3 py-1 text-xs rounded-lg font-mono font-bold border',
+                  hasPhotoBg
+                    ? 'bg-white/[0.12] text-white/80 border-white/20'
+                    : 'bg-white/60 text-slate-500 border-slate-200/70'
+                ]"
+              >
+                {{ new Date(bank.createdAt).toLocaleDateString() }}
               </div>
             </div>
             <!-- 删除按钮在右上角 -->
             <button
               type="button"
               @click.stop="emit('delete', bank.id)"
-              class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50/50 rounded-xl transition-all border border-transparent hover:border-red-200/50 active:scale-95"
+              :class="[
+                'p-2 rounded-xl transition-all border border-transparent active:scale-95',
+                hasPhotoBg
+                  ? 'text-white/60 hover:text-rose-300 hover:bg-rose-500/20 hover:border-rose-300/30'
+                  : 'text-slate-400 hover:text-red-600 hover:bg-red-50/70 hover:border-red-200/60'
+              ]"
               :title="t('dashboard.btnDelete')"
             >
               <Trash2 :size="16" />
             </button>
           </div>
 
-          <h3 class="text-xl font-bold text-slate-800 line-clamp-2 mb-3 leading-snug group-hover:text-brand-700 transition-colors" :title="bank.name">
+          <h3
+            :class="[
+              'text-xl font-bold line-clamp-2 mb-3 leading-snug transition-colors',
+              hasPhotoBg
+                ? 'text-white group-hover:text-brand-200'
+                : 'text-slate-800 group-hover:text-brand-700'
+            ]"
+            :title="bank.name"
+          >
             {{ bank.name }}
           </h3>
-          
-          <div class="flex items-center text-slate-600 text-sm font-medium mb-6">
-            <div class="flex items-center space-x-1.5 bg-white/30 px-3 py-1.5 rounded-lg border border-white/40">
-               <Layers :size="14" />
-               <span>{{ bank.questions.length }} {{ t('dashboard.questions') }}</span>
+
+          <div class="flex items-center text-sm font-medium mb-6">
+            <div
+              :class="[
+                'flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border',
+                hasPhotoBg
+                  ? 'bg-white/[0.12] border-white/20 text-white/85'
+                  : 'bg-white/50 border-slate-200/60 text-slate-600'
+              ]"
+            >
+              <Layers :size="14" />
+              <span>{{ bank.questions.length }} {{ t('dashboard.questions') }}</span>
             </div>
           </div>
         </div>
 
-        <div class="pt-5 mt-auto border-t border-white/40 space-y-3 relative z-10">
+        <div
+          :class="[
+            'pt-5 mt-auto border-t space-y-3 relative z-10',
+            hasPhotoBg ? 'border-white/20' : 'border-slate-200/60'
+          ]"
+        >
           <!-- 按钮组 -->
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2.5">
             <button
+              type="button"
               @click="handleStartClick(bank)"
-              class="flex-1 flex items-center justify-center space-x-2 bg-brand-600 hover:bg-brand-700 text-white px-3 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-brand-500/20 hover:shadow-brand-500/40 active:scale-95 text-sm"
+              class="flex-1 flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-white px-3 py-2.5 rounded-xl font-bold transition-all shadow-md shadow-brand-500/20 ring-1 ring-inset ring-white/20 active:scale-95 text-sm"
             >
               <PlayCircle :size="18" />
               <span>{{ t('dashboard.btnPractice') }}</span>
             </button>
-            
+
             <button
+              type="button"
               @click="handleExamClick(bank)"
-              class="flex-1 flex items-center justify-center space-x-2 bg-ember-600 hover:bg-ember-700 text-white px-3 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-ember-500/20 hover:shadow-ember-500/40 active:scale-95 text-sm"
+              :class="[
+                'flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-bold transition-all active:scale-95 text-sm',
+                hasPhotoBg
+                  ? 'bg-white/[0.14] hover:bg-white/[0.24] text-white border border-white/25'
+                  : 'bg-slate-900/5 hover:bg-slate-900/10 text-slate-700 border border-slate-200/80'
+              ]"
             >
-              <FileText :size="18" />
+              <FileText :size="18" :class="hasPhotoBg ? 'text-accent-300' : 'text-accent-500'" />
               <span>{{ t('dashboard.btnExam') }}</span>
             </button>
           </div>
-          
-
         </div>
       </LiquidGlass>
     </div>
 
     <!-- Filter Modal -->
     <Teleport to="body">
-      <div 
-        v-if="configBank" 
-        class="fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4" 
+      <div
+        v-if="configBank"
+        class="fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4"
         @click="configBank = null"
       >
-         <div class="absolute inset-0 bg-slate-900/30 backdrop-blur-md animate-fade-in" aria-hidden="true"></div>
-         <LiquidGlass
-           :radius="32"
-           :blur="1"
-           tint="rgba(250, 248, 245, 0.74)"
-           class="p-6 sm:p-8 max-w-md w-full relative flex flex-col max-h-[90vh] animate-glass-in"
-           @click.stop
-         >
-            <!-- Modal Header -->
-            <div class="flex items-start justify-between mb-4 relative z-10 shrink-0">
-               <div class="flex items-center gap-3 text-brand-700">
-                   <div class="w-12 h-12 rounded-full bg-brand-100/50 flex items-center justify-center shrink-0 backdrop-blur-sm">
-                       <Filter :size="24" />
-                   </div>
-                   <h3 class="text-2xl font-bold text-slate-800 leading-tight">{{ t('dashboard.setupTitle') }}</h3>
-               </div>
-               <button @click="configBank = null" class="p-2 rounded-full hover:bg-slate-100/50 text-slate-400 hover:text-slate-600 transition-colors">
-                  <X :size="24" />
-               </button>
-            </div>
-
-            <p class="text-slate-600 mb-4 font-medium leading-relaxed relative z-10 shrink-0">
-               {{ t('dashboard.setupDesc') }}
-            </p>
-
-            <!-- Type Selection -->
-            <div class="flex justify-between items-center px-1 mb-2 shrink-0 relative z-10">
-               <button @click="toggleAll" class="text-xs font-bold text-brand-600 hover:text-brand-700 uppercase tracking-wide flex items-center gap-1">
-                  <CheckSquare v-if="selectedGroupIds.length === filterGroups.length" :size="16"/>
-                  <Square v-else :size="16"/>
-                  {{ t('dashboard.selectAll') }}
-               </button>
-               <span class="text-xs font-bold text-slate-400">
-                   {{ t('dashboard.selectedCount') }}: {{ selectedCount }}
-               </span>
-            </div>
-
-            <div class="space-y-3 mb-6 overflow-y-auto pr-2 relative z-10 custom-scrollbar flex-1">
-               <div 
-                 v-for="group in filterGroups"
-                 :key="group.id"
-                 @click="toggleGroup(group.id)"
-                 :class="[
-                   'flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all border',
-                   selectedGroupIds.includes(group.id) 
-                     ? 'bg-brand-50/50 border-brand-200/50 shadow-sm' 
-                     : 'bg-white/40 border-transparent hover:bg-white/60'
-                 ]"
-               >
-                  <div class="flex items-center gap-3">
-                      <div :class="['transition-colors', selectedGroupIds.includes(group.id) ? 'text-brand-500' : 'text-slate-300']">
-                          <CheckSquare v-if="selectedGroupIds.includes(group.id)" :size="22" />
-                          <Square v-else :size="22" />
-                      </div>
-                      <span :class="['font-bold text-lg', selectedGroupIds.includes(group.id) ? 'text-slate-800' : 'text-slate-500']">{{ group.label }}</span>
-                  </div>
-                  <span class="px-2.5 py-0.5 rounded-lg bg-white/60 text-xs font-bold text-slate-500 border border-white/50 shadow-sm">
-                     {{ group.count }}
-                  </span>
-               </div>
-            </div>
-            
-            <div class="shrink-0 relative z-10 pt-2">
-              <button 
-                  @click="confirmStartFiltered"
-                  :disabled="selectedGroupIds.length === 0"
-                  class="w-full px-6 py-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-lg shadow-lg shadow-brand-500/30 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2"
+        <div
+          :class="[
+            'absolute inset-0 animate-fade-in',
+            hasPhotoBg ? 'bg-slate-950/[0.32]' : 'bg-slate-900/[0.18]'
+          ]"
+          aria-hidden="true"
+        ></div>
+        <LiquidGlass
+          :radius="32"
+          :thickness="80"
+          :bezel="26"
+          :blur="1.1"
+          :specular-opacity="0.78"
+          :specular-saturation="5.5"
+          :tint="hasPhotoBg ? 'rgba(14, 18, 28, 0.58)' : 'rgba(255, 255, 255, 0.68)'"
+          :class="[
+            hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800',
+            'lg-keep-tint p-6 sm:p-8 max-w-md w-full relative flex flex-col max-h-[90vh] animate-glass-in'
+          ]"
+          @click.stop
+        >
+          <!-- Modal Header -->
+          <div class="flex items-start justify-between mb-4 relative z-10 shrink-0">
+            <div class="flex items-center gap-3">
+              <div
+                :class="[
+                  'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border',
+                  hasPhotoBg
+                    ? 'bg-brand-500/20 border-brand-400/35 text-brand-300'
+                    : 'bg-brand-100/70 border-brand-200/60 text-brand-700'
+                ]"
               >
-                  <PlayCircle :size="22" />
-                  <span>{{ t('dashboard.startFiltered') }}</span>
-              </button>
+                <Filter :size="22" />
+              </div>
+              <h3 :class="['text-2xl font-bold leading-tight', hasPhotoBg ? 'text-white' : 'text-slate-800']">
+                {{ t('dashboard.setupTitle') }}
+              </h3>
             </div>
-         </LiquidGlass>
+            <button
+              type="button"
+              @click="configBank = null"
+              :class="[
+                'p-2 rounded-full transition-colors',
+                hasPhotoBg
+                  ? 'hover:bg-white/15 text-white/65 hover:text-white'
+                  : 'hover:bg-slate-900/[0.08] text-slate-400 hover:text-slate-600'
+              ]"
+            >
+              <X :size="22" />
+            </button>
+          </div>
+
+          <p
+            :class="[
+              'mb-4 font-medium leading-relaxed relative z-10 shrink-0 text-sm',
+              hasPhotoBg ? 'text-white/75' : 'text-slate-600'
+            ]"
+          >
+            {{ t('dashboard.setupDesc') }}
+          </p>
+
+          <!-- Type Selection -->
+          <div class="flex justify-between items-center px-1 mb-2.5 shrink-0 relative z-10">
+            <button
+              type="button"
+              @click="toggleAll"
+              :class="[
+                'text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 transition-colors',
+                hasPhotoBg
+                  ? 'text-brand-300 hover:text-brand-200'
+                  : 'text-brand-600 hover:text-brand-700'
+              ]"
+            >
+              <CheckSquare v-if="selectedGroupIds.length === filterGroups.length" :size="16" />
+              <Square v-else :size="16" />
+              {{ t('dashboard.selectAll') }}
+            </button>
+            <span :class="['text-xs font-bold', hasPhotoBg ? 'text-white/60' : 'text-slate-500']">
+              {{ t('dashboard.selectedCount') }}: {{ selectedCount }}
+            </span>
+          </div>
+
+          <div class="space-y-2.5 mb-6 overflow-y-auto pr-1.5 relative z-10 custom-scrollbar flex-1">
+            <div
+              v-for="group in filterGroups"
+              :key="group.id"
+              @click="toggleGroup(group.id)"
+              :class="[
+                'flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all border',
+                hasPhotoBg
+                  ? selectedGroupIds.includes(group.id)
+                    ? 'bg-brand-500/25 border-brand-400/50 shadow-sm'
+                    : 'bg-white/10 hover:bg-white/[0.16] border-white/15'
+                  : selectedGroupIds.includes(group.id)
+                    ? 'bg-brand-50/75 border-brand-300/60 shadow-sm'
+                    : 'bg-white/55 hover:bg-white/80 border-slate-200/70'
+              ]"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  :class="[
+                    'transition-colors',
+                    selectedGroupIds.includes(group.id)
+                      ? hasPhotoBg ? 'text-brand-300' : 'text-brand-500'
+                      : hasPhotoBg ? 'text-white/40' : 'text-slate-300'
+                  ]"
+                >
+                  <CheckSquare v-if="selectedGroupIds.includes(group.id)" :size="22" />
+                  <Square v-else :size="22" />
+                </div>
+                <span
+                  :class="[
+                    'font-bold text-base sm:text-lg',
+                    selectedGroupIds.includes(group.id)
+                      ? hasPhotoBg ? 'text-white' : 'text-slate-800'
+                      : hasPhotoBg ? 'text-white/70' : 'text-slate-500'
+                  ]"
+                >{{ group.label }}</span>
+              </div>
+              <span
+                :class="[
+                  'px-2.5 py-0.5 rounded-lg text-xs font-bold border',
+                  hasPhotoBg
+                    ? 'bg-white/[0.12] text-white/85 border-white/15'
+                    : 'bg-white/75 text-slate-600 border-slate-200/70 shadow-sm'
+                ]"
+              >
+                {{ group.count }}
+              </span>
+            </div>
+          </div>
+
+          <div class="shrink-0 relative z-10 pt-2">
+            <button
+              type="button"
+              @click="confirmStartFiltered"
+              :disabled="selectedGroupIds.length === 0"
+              class="w-full px-6 py-4 rounded-2xl bg-brand-500 hover:bg-brand-400 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-lg shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2"
+            >
+              <PlayCircle :size="22" />
+              <span>{{ t('dashboard.startFiltered') }}</span>
+            </button>
+          </div>
+        </LiquidGlass>
       </div>
     </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Trash2, PlayCircle, BookOpen, Layers, Filter, CheckSquare, Square, X, FileText } from 'lucide-vue-next'
 import type { QuestionBank, QuestionItem } from '../types/types'
 import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'
+import { useAppearance } from '../composables/useAppearance'
 
 interface Props {
   banks: QuestionBank[]
@@ -187,7 +324,7 @@ interface FilterGroup {
   questions: QuestionItem[]
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 
 const emit = defineEmits<{
   delete: [id: string]
@@ -196,10 +333,25 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLanguage()
+const { hasPhotoBg } = useAppearance()
 
 // State for config modal
 const configBank = ref<QuestionBank | null>(null)
 const selectedGroupIds = ref<string[]>([])
+
+const handleKeyDown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && configBank.value) {
+    configBank.value = null
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyDown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeyDown)
+})
 
 // Helper to generate groups (types + chunks)
 const filterGroups = computed<FilterGroup[]>(() => {
@@ -239,7 +391,7 @@ const filterGroups = computed<FilterGroup[]>(() => {
         const chunkIndex = Math.floor(i / chunkSize) + 1
         groups.push({
           id: `${type}_part_${chunkIndex}`,
-          label: `${type}题 ${chunkIndex}`,
+          label: `${type} ${chunkIndex}`,
           count: chunk.length,
           questions: chunk
         })
@@ -319,12 +471,12 @@ const toggleAll = () => {
 
 const confirmStartFiltered = () => {
   if (configBank.value) {
-    const selectedIds = new Set<number>()
+    const selectedSet = new Set<QuestionItem>()
     filterGroups.value
       .filter(g => selectedGroupIds.value.includes(g.id))
-      .forEach(g => g.questions.forEach(q => selectedIds.add(q.id)))
+      .forEach(g => g.questions.forEach(q => selectedSet.add(q)))
 
-    const selectedQuestions = configBank.value.questions.filter(q => selectedIds.has(q.id))
+    const selectedQuestions = configBank.value.questions.filter(q => selectedSet.has(q))
     
     emit('start', configBank.value.id, selectedQuestions)
     configBank.value = null

@@ -1,0 +1,64 @@
+{
+  "name": "计算机核心课程综合示例题库",
+  "items": [
+    {
+      "id": 1,
+      "type": "单选",
+      "title": "TCP 和 UDP 的主要区别中，下列哪项描述是正确的？",
+      "options": [
+        { "label": "A", "text": "TCP 是无连接的，UDP 是面向连接的" },
+        { "label": "B", "text": "TCP 提供可靠传输，UDP 提供尽力而为的传输" },
+        { "label": "C", "text": "TCP 只能传输文本，UDP 只能传输视频" },
+        { "label": "D", "text": "UDP 具有拥塞控制机制，TCP 没有" }
+      ],
+      "correctAnswer": ["TCP 提供可靠传输，UDP 提供尽力而为的传输"],
+      "explanation": "TCP 面向连接并提供可靠交付、流量控制与拥塞控制；UDP 无连接、开销小、不保证可靠交付。"
+    },
+    {
+      "id": 2,
+      "type": "多选",
+      "title": "以下哪些属于操作系统中进程调度常见的算法？",
+      "options": [
+        { "label": "A", "text": "先来先服务 (FCFS)" },
+        { "label": "B", "text": "时间片轮转 (RR)" },
+        { "label": "C", "text": "冒泡排序 (Bubble Sort)" },
+        { "label": "D", "text": "短作业优先 (SJF)" }
+      ],
+      "correctAnswer": [
+        "先来先服务 (FCFS)",
+        "时间片轮转 (RR)",
+        "短作业优先 (SJF)"
+      ],
+      "explanation": "FCFS、RR 和 SJF 都是经典进程调度算法；冒泡排序属于通用数据排序算法。"
+    },
+    {
+      "id": 3,
+      "type": "判断",
+      "title": "HTTP/1.1 默认开启持久连接（Keep-Alive）。",
+      "options": [
+        { "label": "true", "text": "正确" },
+        { "label": "false", "text": "错误" }
+      ],
+      "correctAnswer": ["正确"],
+      "explanation": "HTTP/1.1 默认启用持久连接，以减少频繁建立和断开 TCP 连接的开销。"
+    },
+    {
+      "id": 4,
+      "type": "填空",
+      "title": "银行家算法中，当进程提出的资源请求会导致系统从 ____ 状态进入 ____ 状态时，系统会拒绝该请求。",
+      "options": [],
+      "correctAnswer": ["安全", "不安全"],
+      "explanation": "银行家算法在分配资源前先做安全性检查，避免系统进入不安全状态从而引发死锁。"
+    },
+    {
+      "id": 5,
+      "type": "简答",
+      "title": "简述死锁产生的四个必要条件。",
+      "options": [],
+      "correctAnswer": [
+        "1. 互斥条件：资源一次只能被一个进程使用。\n2. 请求与保持条件：进程持有至少一个资源的同时又请求新的资源。\n3. 不可剥夺条件：已分配的资源在进程使用完前不能被强行剥夺。\n4. 循环等待条件：存在进程资源的环形等待链。"
+      ],
+      "explanation": "四个条件同时满足才会发生死锁，破坏其中任意一个即可预防死锁。"
+    }
+  ]
+}

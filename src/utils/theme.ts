@@ -1,19 +1,15 @@
 /**
- * Theme colours: presets + algorithmic shade scales.
+ * Theme colours: curated luminous presets + OKLCH algorithmic shade scales.
  *
  * Every Tailwind `brand-*` / `ember-*` (alias `accent-*`) / `sage-*` class reads a CSS
  * variable holding an "R G B" triplet (see tailwind.config.js), so writing new values to
  * <html style> re-themes the whole app live.
- *
- * The chosen theme is stored in localStorage together with the *computed* variables, so the
- * tiny inline script in index.html can apply them before first paint without shipping this
- * module (no flash of the default theme).
  */
 
-export const THEME_STORAGE_KEY = 'goodreview-theme'
+export const THEME_STORAGE_KEY = 'goodreview-theme-v2'
 export const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const
 export type Shade = (typeof SHADES)[number]
-export type Scale = Record<Shade, string> // hex values
+export type Scale = Record<Shade, string>
 
 /* ------------------------------------------------------------------ colour math (OKLCH) */
 
@@ -48,7 +44,6 @@ function rgbToOklch(rgb: RGB): [number, number, number] {
   return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360]
 }
 
-/** OKLCH → linear sRGB (unclamped, so callers can test gamut). */
 function oklchToLinear(L: number, C: number, H: number): RGB {
   const a = C * Math.cos((H * Math.PI) / 180)
   const b = C * Math.sin((H * Math.PI) / 180)
@@ -62,7 +57,6 @@ function oklchToLinear(L: number, C: number, H: number): RGB {
   ]
 }
 
-/** OKLCH → sRGB hex, reducing chroma until the colour fits the sRGB gamut. */
 function oklchToHex(L: number, C: number, H: number): string {
   let c = C
   for (let i = 0; i < 24; i++) {
@@ -77,6 +71,7 @@ function luminance(hex: string) {
   const [r, g, b] = hexToRgb(hex).map(toLin)
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
+
 export function contrastRatio(a: string, b: string) {
   const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
   return (x + 0.05) / (y + 0.05)
@@ -84,21 +79,13 @@ export function contrastRatio(a: string, b: string) {
 
 /* ------------------------------------------------------------------ scale generation */
 
-// where each lighter shade sits between the 500 lightness and near-white
 const LIGHT_MIX: Partial<Record<Shade, number>> = { 50: 0.93, 100: 0.84, 200: 0.66, 300: 0.45, 400: 0.22 }
-// darker shades step down from 500 by a fraction of the remaining range
-const DARK_MIX: Partial<Record<Shade, number>> = { 600: 0.2, 700: 0.42, 800: 0.62, 900: 0.82 }
-// keep chroma highest around 400–600, soften the pastel and very dark ends
-const CHROMA: Record<Shade, number> = { 50: 0.22, 100: 0.38, 200: 0.62, 300: 0.82, 400: 0.95, 500: 1, 600: 0.95, 700: 0.86, 800: 0.76, 900: 0.66 }
+const DARK_MIX: Partial<Record<Shade, number>> = { 600: 0.18, 700: 0.38, 800: 0.58, 900: 0.78 }
+const CHROMA: Record<Shade, number> = { 50: 0.22, 100: 0.38, 200: 0.62, 300: 0.82, 400: 0.95, 500: 1, 600: 0.96, 700: 0.88, 800: 0.78, 900: 0.68 }
 
-/**
- * Build a 50–900 scale from one colour. The picked colour's hue & chroma drive the scale;
- * its lightness is clamped into a usable 500 range, then 500/600 are darkened if needed so
- * white button text stays readable (≥3:1 on 500 for bold UI text, ≥4.5:1 on 600).
- */
 export function generateScale(baseHex: string): Scale {
   const [L0, C0, H] = rgbToOklch(hexToRgb(baseHex))
-  let L500 = Math.min(0.66, Math.max(0.4, L0))
+  let L500 = Math.min(0.68, Math.max(0.42, L0))
   const make = (L500v: number): Scale => {
     const top = 0.985
     const bottom = Math.max(0.16, L500v - 0.36)
@@ -118,44 +105,43 @@ export function generateScale(baseHex: string): Scale {
   return scale
 }
 
-/* ------------------------------------------------------------------ presets */
+/* ------------------------------------------------------------------ curated Apple / editorial presets */
 
 export interface ThemePreset {
   id: string
   name: { cn: string; en: string }
-  primary: string // swatch / picker value (≈ 500)
+  primary: string
   accent: string
-  /** Hand-tuned scales (only the original default ships exact values). */
   brandScale?: Scale
   accentScale?: Scale
 }
 
-const HARBOR: Scale = {
-  50: '#EEF4F7', 100: '#DAE7EE', 200: '#B3CEDD', 300: '#83AFC7', 400: '#4C88AA',
-  500: '#2A6B90', 600: '#1E5677', 700: '#184562', 800: '#14384F', 900: '#0F2A3B',
+const GLACIER: Scale = {
+  50: '#EFF7FF', 100: '#DBEEFF', 200: '#B6DCFF', 300: '#7EC2FF', 400: '#3CA0FF',
+  500: '#0A84FF', 600: '#0066D6', 700: '#0051AE', 800: '#05428A', 900: '#0A3163',
 }
-const EMBER: Scale = {
-  50: '#FDF3EE', 100: '#FBE3D7', 200: '#F6C4AB', 300: '#EFA17D', 400: '#E6825A',
-  500: '#D7673E', 600: '#B7522F', 700: '#924128', 800: '#6E3221', 900: '#4E2418',
+const CORAL: Scale = {
+  50: '#FFF3F0', 100: '#FFE4DD', 200: '#FFC8BA', 300: '#FFA08A', 400: '#FF7E66',
+  500: '#F25C43', 600: '#D9432B', 700: '#B53320', 800: '#8F291B', 900: '#6B2117',
 }
 export const SAGE: Scale = {
-  50: '#F0F6F2', 100: '#DDEBE2', 200: '#BAD7C5', 300: '#8FBDA1', 400: '#62A07B',
-  500: '#3F845C', 600: '#306A49', 700: '#27543B', 800: '#1F4230', 900: '#183326',
+  50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 300: '#6EE7B7', 400: '#34D399',
+  500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B',
 }
 
 export const THEME_PRESETS: ThemePreset[] = [
-  { id: 'harbor', name: { cn: '港湾蓝 · 余烬橙', en: 'Harbor & Ember' }, primary: '#2A6B90', accent: '#D7673E', brandScale: HARBOR, accentScale: EMBER },
-  { id: 'mint', name: { cn: '薄荷绿 · 奶油黄', en: 'Mint & Butter' }, primary: '#4E9A7A', accent: '#D9A441' },
-  { id: 'ink', name: { cn: '墨黑 · 琥珀', en: 'Ink & Amber' }, primary: '#34404D', accent: '#D08A1E' },
-  { id: 'pine', name: { cn: '松绿 · 铜', en: 'Pine & Copper' }, primary: '#2F6E62', accent: '#BF7340' },
-  { id: 'tea', name: { cn: '红茶 · 樱粉', en: 'Black Tea & Sakura' }, primary: '#8E4A3C', accent: '#D9708A' },
-  { id: 'mist', name: { cn: '雾紫 · 杏', en: 'Mist & Apricot' }, primary: '#6A6386', accent: '#E0904F' },
+  { id: 'glacier', name: { cn: '晴空蓝 · 珊瑚光', en: 'Glacier & Coral' }, primary: '#0A84FF', accent: '#F25C43', brandScale: GLACIER, accentScale: CORAL },
+  { id: 'emerald', name: { cn: '翡翠青 · 琥珀金', en: 'Emerald & Amber' }, primary: '#0D9488', accent: '#F59E0B' },
+  { id: 'cobalt', name: { cn: '钴蓝 · 冰川青', en: 'Cobalt & Cyan' }, primary: '#2563EB', accent: '#06B6D4' },
+  { id: 'rose', name: { cn: '玫瑰绯 · 暖杏', en: 'Rose & Apricot' }, primary: '#E11D48', accent: '#F97316' },
+  { id: 'forest', name: { cn: '森屿绿 · 晴空', en: 'Forest & Sky' }, primary: '#16A34A', accent: '#0EA5E9' },
+  { id: 'obsidian', name: { cn: '曜石黑 · 冰蓝', en: 'Obsidian & Ice' }, primary: '#1E293B', accent: '#38BDF8' },
 ]
 
-export const DEFAULT_THEME_ID = 'harbor'
+export const DEFAULT_THEME_ID = 'glacier'
 
 export interface ThemeChoice {
-  preset: string // preset id or 'custom'
+  preset: string
   primary: string
   accent: string
 }
@@ -181,7 +167,6 @@ export function resolveTheme(choice: ThemeChoice): ResolvedTheme {
 
 const triplet = (hex: string) => hexToRgb(hex).join(' ')
 
-/** CSS custom properties for a theme ("R G B" triplets for Tailwind's alpha syntax). */
 export function themeVars(t: ResolvedTheme): Record<string, string> {
   const vars: Record<string, string> = {}
   for (const s of SHADES) {

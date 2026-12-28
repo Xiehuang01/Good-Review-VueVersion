@@ -34,6 +34,16 @@ function readStored(): ThemeChoice {
 
 // module-level singleton: the theme is global
 const theme = ref<ResolvedTheme>(resolveTheme(readStored()))
+let raf = 0
+let pending: ThemeChoice | null = null
+
+function cancelPendingColor() {
+  if (raf) {
+    cancelAnimationFrame(raf)
+    raf = 0
+  }
+  pending = null
+}
 
 function commit(choice: ThemeChoice) {
   const resolved = resolveTheme(choice)
@@ -53,16 +63,18 @@ export function useTheme() {
 
   const selectPreset = (id: string) => {
     const p = THEME_PRESETS.find((t) => t.id === id)
-    if (p) commit({ preset: p.id, primary: p.primary, accent: p.accent })
+    if (p) {
+      cancelPendingColor()
+      commit({ preset: p.id, primary: p.primary, accent: p.accent })
+    }
   }
 
   /** Switch to custom, starting from the current colours. */
   const enterCustom = () => {
+    cancelPendingColor()
     if (!isCustom.value) commit({ preset: 'custom', primary: theme.value.primary, accent: theme.value.accent })
   }
 
-  let raf = 0
-  let pending: ThemeChoice | null = null
   const setCustomColor = (which: 'primary' | 'accent', hex: string) => {
     // build on a not-yet-committed change too, so two quick edits don't overwrite each other
     const base = pending ?? theme.value
@@ -70,8 +82,10 @@ export function useTheme() {
     // colour inputs fire `input` continuously while dragging; coalesce to one update per frame
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(() => {
-      if (pending) commit(pending)
+      raf = 0
+      const next = pending
       pending = null
+      if (next) commit(next)
     })
   }
 

@@ -1,3 +1,5 @@
+export type QuestionType = '单选' | '多选' | '判断' | '填空' | '简答' | (string & {});
+
 export interface Option {
   label: string;
   text: string;
@@ -5,17 +7,19 @@ export interface Option {
 
 export interface QuestionItem {
   id: number;
-  type: string; // "单选", "多选", "判断", "填空", etc.
+  type: QuestionType; // "单选", "多选", "判断", "填空", "简答", etc.
   title: string;
   options: Option[];
   correctAnswer: string[];
-  selectedAnswer: string[]; // From the scrape, ignored during practice usually
-  images: string[];
+  selectedAnswer?: string[]; // Optional legacy field, ignored during practice
+  images?: string[];
+  explanation?: string; // Optional answer explanation
 }
 
 export interface ScrapedData {
-  source: string;
-  ts: number;
+  name?: string;
+  source?: string;
+  ts?: number;
   items: QuestionItem[];
 }
 

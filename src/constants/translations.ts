@@ -1,5 +1,3 @@
-
-
 export type Language = 'en' | 'cn';
 
 export const translations = {
@@ -7,14 +5,29 @@ export const translations = {
     common: {
       confirm: "Confirm",
       cancel: "Cancel",
-      delete: "Delete"
+      delete: "Delete",
+      selectPlaceholder: "Please select..."
+    },
+    router: {
+      home: "Guide",
+      import: "Import Bank",
+      dashboard: "My Banks",
+      quiz: "Practice",
+      exam: "Mock Exam"
     },
     app: {
       title: "Good Review",
       nav: {
         guide: "Guide",
         import: "Import",
-        banks: "Banks"
+        banks: "Banks",
+        githubTitle: "GitHub Repository"
+      },
+      github: {
+        title: "Star on GitHub!",
+        desc: "If Good Review helps you study, consider giving it a ⭐ Star on GitHub! Your support keeps us improving.",
+        later: "Maybe Later",
+        star: "Go Star"
       },
       settings: {
         title: "Settings",
@@ -48,11 +61,13 @@ export const translations = {
         fileSizeError: "Image file size cannot exceed 10MB",
         fileTypeError: "Please select an image file",
         imageTooLarge: "Image is too large even after compression. Please select a smaller image.",
-        processingError: "Failed to process image: "
+        processingError: "Failed to process image: ",
+        storageFullError: "Browser storage is full. Please free up space or choose a smaller image."
       },
       ai: {
         title: "AI Configuration",
         platform: "Platform",
+        platformSiliconFlow: "SiliconFlow",
         apiKey: "API Key",
         apiKeyPlaceholder: "Enter your API Key",
         model: "Model",
@@ -60,51 +75,63 @@ export const translations = {
         registerLink: "https://cloud.siliconflow.cn/i/WnEkThoU",
         save: "Save",
         cancel: "Cancel",
+        saveError: "Failed to save AI configuration. Please try again.",
         askAI: "Ask AI",
         thinking: "AI is thinking...",
-        error: "AI request failed, please check your API Key"
+        answerTitle: "AI Explanation",
+        error: "AI request failed, please check your API Key",
+        noConfig: "AI is not configured yet. Please set your API Key in Settings first.",
+        unsupportedPlatform: "Unsupported AI platform",
+        emptyResponse: "AI returned an empty response. Please try again.",
+        timeoutError: "AI request timed out. Please check your network and retry.",
+        networkError: "AI request failed. Please check your network and API Key."
       }
     },
     guide: {
+      badge: "✨ New Way to Review",
       title: "Start Your",
       titleHighlight: "Good Review",
-      subtitle: "Fresh way to study. Grab quiz data from your course and start reviewing in style.",
+      subtitle: "Turn your PDFs, Word docs, and study notes into interactive local question banks with AI.",
       step1: {
-        title: "Install Script",
-        desc: "You need a userscript manager like Tampermonkey installed.",
-        copy: "Copy Code",
-        copied: "Copied!",
-        tip: "Create new script & paste code.",
-        copyFormat: "Copy Format",
+        title: "AI Prompt & JSON Format",
+        desc: "Supports Single Choice, Multiple Choice, True/False, Fill-in-the-Blank, and Short Answer. Copy the prompt with template and send it with your notes to any AI.",
+        copyPrompt: "Copy AI Prompt",
+        promptCopied: "Copied!",
+        copyFormat: "Copy JSON",
         formatCopied: "Copied!",
-        scriptDesc: "Copy userscript code",
-        formatDesc: "Copy question JSON format"
+        downloadSkill: "Download Skill",
+        skillDownloaded: "Saved!",
+        tip: "Works with Gemini, ChatGPT, DeepSeek, Doubao, Antigravity & Claude Code",
+        supportedTypes: "5 Question Types: Single · Multi · True/False · Blank · Short Answer"
       },
       step2: {
-        title: "Extract Data",
-        goto: "Go to Course Page",
-        gotoDesc: "Open your Chaoxing homework/exam page.",
-        panel: "Use Panel",
-        panelDesc: "Click 'Copy JSON' on the floating panel.",
-        import: "Import Here",
-        importDesc: "Paste the data in the Import tab.",
-        tipBox: "Pro Tip: Works best on graded homework pages."
+        title: "3 Steps to Start",
+        goto: "Prepare Materials",
+        gotoDesc: "Open your PDF, Word, Markdown notes, or past practice questions.",
+        panel: "Generate JSON with AI",
+        panelDesc: "Paste the AI prompt + your material into any AI chat to get a structured JSON bank.",
+        import: "Import & Practice",
+        importDesc: "Paste the AI output (Markdown code blocks supported!) or drop a .json file on the Import tab.",
+        tipBox: "Tip: Pure frontend & local storage — your banks stay private in your browser. Share banks by sharing the .json file."
       }
     },
     import: {
       title: "Feed the Monster",
-      subtitle: "It's hungry for knowledge! Drop a JSON file or paste text.",
+      subtitle: "It's hungry for knowledge! Drop a JSON file or paste AI output directly.",
       nameLabel: "Name Tag (Optional)",
       namePlaceholder: "Give this meal a name...",
       optional: "(Optional)",
-      jsonLabel: "The Mouth",
+      jsonLabel: "Paste JSON / AI output or drop file",
+      textareaPlaceholder: "Paste JSON or ```json ... ``` here...",
       btnText: "Feed It!",
       btnFile: "Upload File",
-      errorJson: "Yuck! Invalid JSON. Missing 'items'.",
-      errorParse: "Blegh! Can't digest this text.",
+      errorJson: "Yuck! Invalid bank format. Needs a non-empty question list.",
+      errorParse: "Blegh! Can't digest this JSON.",
+      errorRead: "Failed to read file.",
       success: "Burp! Delicious!",
       dragDrop: "Drop it here!",
-      eating: "Nom nom nom..."
+      eating: "Nom nom nom...",
+      defaultBankName: "Imported Bank"
     },
     dashboard: {
       title: "My Reviews",
@@ -117,32 +144,64 @@ export const translations = {
       deleteConfirmTitle: "Delete Review?",
       deleteConfirm: "This action cannot be undone.",
       setupTitle: "Practice Setup",
-      setupDesc: "This bank is large. Choose specific question types to focus on.",
+      setupDesc: "Choose specific question types or groups to focus on.",
       selectAll: "Select All",
       startFiltered: "Start Practice",
-      selectedCount: "Selected"
+      selectedCount: "Selected",
+      noExamQuestions: "This bank has no questions available for a mock exam.",
+      storageFullError: "Browser storage is full. Unable to save changes."
     },
     quiz: {
       exit: "Quit",
-      typePlaceholder: "Your answer...",
+      examModeTitle: "Mock Exam Mode",
+      examModeCount: "randomly selected questions",
+      bankNotFoundTitle: "Question Bank Not Found",
+      bankNotFoundDesc: "Please check whether this bank exists or return to your bank list.",
+      backToBanks: "Back to Banks",
+      emptyBankTitle: "No Questions in This Bank",
+      emptyBankDesc: "This question bank doesn't contain any questions yet.",
+      copyQuestion: "Copy",
+      copied: "Copied!",
+      copyFailed: "Copy failed",
+      copyOptionsLabel: "Options:",
+      copyAnswerLabel: "Correct Answer:",
+      typePlaceholder: "Type your answer...",
+      shortAnswerPlaceholder: "Write your thoughts or answer here (optional), then reveal the reference answer to self-check...",
+      blankPromptPrefix: "Fill in",
+      blankPromptSuffix: "answers in order:",
+      blankNavHint: "Switch blanks",
+      blankPlaceholderPrefix: "Answer",
       check: "Check Answer",
+      submitMulti: "Submit Answer",
+      revealReference: "Show Reference Answer",
+      selfEvalPrompt: "Did you get this right?",
+      selfEvalCorrect: "I Got It",
+      selfEvalWrong: "Need Review",
+      explanation: "Explanation:",
       correct: "Spot On!",
       incorrect: "Not Quite",
+      referenceAnswer: "Reference Answer:",
       correctAnswer: "Answer:",
       prev: "Prev",
       next: "Next",
       finish: "Finish",
       hide: "Hide",
       show: "Show",
+      judgmentLabel: "True / False",
+      judgmentTrue: "True",
+      judgmentFalse: "False",
       results: {
         title: "Session Complete",
         perfectTitle: "Perfect Score!",
+        incompleteTitle: "Practice Ended Early",
         statsCorrect: "Correct",
         statsWrong: "Incorrect",
+        statsUnanswered: "Unanswered",
         btnRetry: "Retry Mistakes",
         btnDashboard: "Back to Dashboard",
-        msgPerfect: "Amazing! You mastered these questions.",
+        msgPerfect: "Amazing! You mastered every question.",
         msgKeepGoing: "Practice makes perfect. Review your mistakes to improve.",
+        msgIncomplete: "You skipped some questions. Come back anytime to finish them!",
         allClear: "All Clear! No more mistakes."
       }
     }
@@ -151,14 +210,29 @@ export const translations = {
     common: {
       confirm: "确认",
       cancel: "取消",
-      delete: "删除"
+      delete: "删除",
+      selectPlaceholder: "请选择..."
+    },
+    router: {
+      home: "使用指南",
+      import: "导入题库",
+      dashboard: "题库管理",
+      quiz: "开始答题",
+      exam: "模拟考试"
     },
     app: {
       title: "Good Review",
       nav: {
         guide: "指南",
         import: "导入",
-        banks: "题库"
+        banks: "题库",
+        githubTitle: "GitHub 仓库"
+      },
+      github: {
+        title: "给个 Star 吧！",
+        desc: "如果这个项目对你有帮助，请考虑在 GitHub 上给个 ⭐ Star！你的支持是我们持续改进的动力。",
+        later: "稍后再说",
+        star: "去 Star"
       },
       settings: {
         title: "设置",
@@ -192,11 +266,13 @@ export const translations = {
         fileSizeError: "图片文件大小不能超过10MB",
         fileTypeError: "请选择图片文件",
         imageTooLarge: "图片太大，即使压缩后仍无法保存。请选择更小的图片。",
-        processingError: "处理图片失败："
+        processingError: "处理图片失败：",
+        storageFullError: "浏览器存储空间已满，请清理后重试或选择更小的图片。"
       },
       ai: {
         title: "AI配置",
         platform: "平台",
+        platformSiliconFlow: "硅基流动 (SiliconFlow)",
         apiKey: "API Key",
         apiKeyPlaceholder: "请输入您的API Key",
         model: "模型",
@@ -204,51 +280,63 @@ export const translations = {
         registerLink: "https://cloud.siliconflow.cn/i/WnEkThoU",
         save: "保存",
         cancel: "取消",
+        saveError: "保存失败，请重试",
         askAI: "不懂？提问AI",
         thinking: "AI思考中...",
-        error: "AI请求失败，请检查您的API Key"
+        answerTitle: "AI 解答",
+        error: "AI请求失败，请检查您的API Key",
+        noConfig: "AI配置无效，请先在右上角设置中配置 API Key",
+        unsupportedPlatform: "不支持的 AI 平台",
+        emptyResponse: "AI 返回了空响应，请稍后重试",
+        timeoutError: "AI 请求超时，请检查网络连接后重试",
+        networkError: "AI 请求失败，请检查网络连接和 API Key"
       }
     },
     guide: {
+      badge: "✨ 焕然一新的复习方式",
       title: "开启你的",
       titleHighlight: "Good Review",
-      subtitle: "焕然一新的复习体验。从课程网站提取数据，即刻开始。",
+      subtitle: "把 PDF、Word 文档或课堂笔记交给 AI，一键转为可反复练习的本地复习题库。",
       step1: {
-        title: "安装脚本",
-        desc: "请确保浏览器已安装 Tampermonkey (油猴) 插件。",
-        copy: "复制脚本",
-        copied: "已复制！",
-        tip: "新建脚本并粘贴代码。",
-        copyFormat: "复制格式",
+        title: "AI 制题提示词 & 格式",
+        desc: "完整支持单选、多选、判断、填空、简答 5 种题型。复制提示词发给任意 AI 并附上你的复习资料，即可生成标准题库。",
+        copyPrompt: "复制 AI 提示词",
+        promptCopied: "已复制！",
+        copyFormat: "复制 JSON",
         formatCopied: "已复制！",
-        scriptDesc: "复制用户脚本代码",
-        formatDesc: "复制题目JSON格式"
+        downloadSkill: "下载 Skill",
+        skillDownloaded: "已下载！",
+        tip: "支持豆包、DeepSeek、Gemini、ChatGPT 与 Claude",
+        supportedTypes: "支持 5 种题型：单选 · 多选 · 判断 · 填空 · 简答"
       },
       step2: {
-        title: "提取数据",
-        goto: "打开课程",
-        gotoDesc: "前往超星/学习通作业或考试页面。",
-        panel: "使用面板",
-        panelDesc: "点击右下角悬浮窗的“复制JSON”。",
-        import: "导入数据",
-        importDesc: "在“导入”页粘贴数据。",
-        tipBox: "提示：脚本会将你的答案作为题目答案。"
-      },
+        title: "三步开启高效复习",
+        goto: "准备复习资料",
+        gotoDesc: "整理你的 PDF、Word、Markdown 笔记或历年复习题。",
+        panel: "用 AI 生成题库 JSON",
+        panelDesc: "将左侧提示词与资料一起发给 AI，生成标准格式的题库。",
+        import: "一键导入开刷",
+        importDesc: "在“导入”页直接粘贴 AI 回复（自动识别代码块）或拖入 .json 文件。",
+        tipBox: "提示：纯前端运行，题库仅保存在你的本地浏览器中；如需分享题库给同学，直接转发 .json 文件即可。"
+      }
     },
     import: {
       title: "投喂小怪兽",
-      subtitle: "把它喂饱，题库就是你的了！复制JSON或拖入文件。",
+      subtitle: "把它喂饱，题库就是你的了！直接粘贴 AI 输出的 JSON 或拖入文件。",
       nameLabel: "给这顿饭起个名",
       namePlaceholder: "给这顿饭(题库)起个名",
       optional: "（选填）",
-      jsonLabel: "粘贴或者拖拽文件到这里",
+      jsonLabel: "粘贴 JSON / AI 回复，或拖拽文件到这里",
+      textareaPlaceholder: "粘贴 JSON 或 ```json ... ``` 代码块...",
       btnText: "喂给它！",
       btnFile: "上传文件",
-      errorJson: "呸！这不好吃 (JSON格式错误)",
-      errorParse: "呕... 消化不良 (解析失败)",
+      errorJson: "呸！格式不对（缺少有效的题目数组）",
+      errorParse: "呕... 消化不良（JSON 解析失败）",
+      errorRead: "读取文件失败",
       success: "嗝~ 真香！",
       dragDrop: "丢进嘴里！",
-      eating: "嚼嚼嚼..."
+      eating: "嚼嚼嚼...",
+      defaultBankName: "导入题库"
     },
     dashboard: {
       title: "我的题库",
@@ -261,32 +349,64 @@ export const translations = {
       deleteConfirmTitle: "确认删除？",
       deleteConfirm: "此操作无法撤销，该题库将被永久移除。",
       setupTitle: "复习设置",
-      setupDesc: "题库较大，您可以选择特定题型进行专项练习。",
+      setupDesc: "您可以选择特定题型或分组进行专项练习。",
       selectAll: "全选",
       startFiltered: "开始练习",
-      selectedCount: "已选题目"
+      selectedCount: "已选题目",
+      noExamQuestions: "该题库暂无题目可用于模拟考试",
+      storageFullError: "浏览器存储空间已满，无法保存更改"
     },
     quiz: {
       exit: "退出",
+      examModeTitle: "模拟考试模式",
+      examModeCount: "题随机抽取",
+      bankNotFoundTitle: "题库未找到",
+      bankNotFoundDesc: "请检查题库是否存在或返回题库列表。",
+      backToBanks: "返回题库",
+      emptyBankTitle: "该题库暂无题目",
+      emptyBankDesc: "当前题库里还没有可练习的题目。",
+      copyQuestion: "复制题目",
+      copied: "已复制!",
+      copyFailed: "复制失败",
+      copyOptionsLabel: "选项：",
+      copyAnswerLabel: "正确答案：",
       typePlaceholder: "输入答案...",
+      shortAnswerPlaceholder: "可先写下你的思路或要点（选填），然后查看参考答案进行自评...",
+      blankPromptPrefix: "请依次填入",
+      blankPromptSuffix: "个答案：",
+      blankNavHint: "切换输入框",
+      blankPlaceholderPrefix: "第",
       check: "核对答案",
+      submitMulti: "提交答案",
+      revealReference: "查看参考答案",
+      selfEvalPrompt: "对照参考答案，本题你掌握了吗？",
+      selfEvalCorrect: "我掌握了",
+      selfEvalWrong: "还需巩固",
+      explanation: "解析：",
       correct: "回答正确！",
       incorrect: "回答错误",
+      referenceAnswer: "参考答案：",
       correctAnswer: "正确答案：",
       prev: "上题",
       next: "下题",
       finish: "查看结果",
       hide: "隐藏",
       show: "答案",
+      judgmentLabel: "判断",
+      judgmentTrue: "对",
+      judgmentFalse: "错",
       results: {
         title: "本次练习完成",
         perfectTitle: "全对通关！",
+        incompleteTitle: "练习已结束",
         statsCorrect: "正确",
         statsWrong: "错误",
+        statsUnanswered: "未作答",
         btnRetry: "重刷错题",
         btnDashboard: "返回题库",
         msgPerfect: "太棒了！你已经完全掌握了这些题目。",
         msgKeepGoing: "熟能生巧，继续攻克错题吧！",
+        msgIncomplete: "还有部分题目未作答，随时可以回来继续练习！",
         allClear: "恭喜！错题已全部清零。"
       }
     }

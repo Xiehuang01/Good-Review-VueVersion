@@ -1,5 +1,4 @@
 import type { QuestionBank } from '../types/types';
-import scriptContent from '../assets/script.js?raw';
 import PYTHON_BANK_QUESTIONS from '../assets/data/Python.json';
 import WEB_BANK_QUESTIONS from '../assets/data/web前端.json';
 import SYSTEM_BANK_QUESTIONS from '../assets/data/操作系统.json'
@@ -15,27 +14,6 @@ import AlgorithmAnalysisAndDesign from '../assets/data/算法分析选择题.jso
 // import DPJAdjustment_HG from '../assets/data/友情赞助/湖工—判断题.json'
 import DPJSummary from '../assets/data/单片机2025复习题/单片机复习题2025选择判断填空.json'
 import SYSTEM_BLANK_QUESTIONS from '../assets/data/操作系统填空题.json'
-
-export const USERSCRIPT_CONTENT = `// ==UserScript==
-// @name         Chaoxing Work Scraper
-// @namespace    cx-work-scraper
-// @version      1.3.0
-// @description  提取超星作业页题目与选项，导出JSON/CSV
-// @match        *://*.chaoxing.com/*work/dowork*
-// @match        *://*.chaoxing.com/*exam*
-// @all-frames   true
-// @grant        GM_addStyle
-// @grant        GM_download
-// @grant        GM_setClipboard
-// @grant        GM_registerMenuCommand
-// ==/UserScript==
-
-(function() {
-  /* ... Please use the full script from the copy button ... */
-})();
-`;
-
-export const FULL_USERSCRIPT = scriptContent;
 
 export const DEFAULT_BANKS: QuestionBank[] = [
   {

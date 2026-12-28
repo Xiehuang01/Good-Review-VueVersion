@@ -18,12 +18,12 @@ module.exports = {
         ember: scale('accent'),
         accent: scale('accent'),
         sage: scale('sage'),
-        // Warm paper neutrals for the page base
+        // Clean studio alabaster neutrals for the light page base
         paper: {
-          50: '#FAF8F5',
-          100: '#F4F1EC',
-          200: '#EAE4DA',
-          300: '#DCD3C5',
+          50: '#FAFBFD',
+          100: '#F5F7FB',
+          200: '#E9EEF6',
+          300: '#D8E1EE',
         },
         glass: {
           100: 'rgba(255, 255, 255, 0.1)',

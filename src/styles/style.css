@@ -2,37 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom animations - 优化性能 */
-@keyframes blob {
-  0% {
-    transform: translate3d(0px, 0px, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(30px, -50px, 0) scale(1.1);
-  }
-  66% {
-    transform: translate3d(-20px, 20px, 0) scale(0.9);
-  }
-  100% {
-    transform: translate3d(0px, 0px, 0) scale(1);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
+/* Animation performance hint & delay helpers (keyframes live in tailwind.config.js) */
 .animate-blob {
-  animation: blob 7s infinite;
   will-change: transform;
-  transform: translate3d(0, 0, 0); /* 启用硬件加速 */
 }
 
 .animation-delay-1000 {
@@ -59,10 +31,6 @@
   animation-delay: 4s;
 }
 
-.animate-fade-in {
-  animation: fade-in 0.5s ease-out;
-}
-
 /* Glass surfaces (CSS-only liquid-glass look; real SVG refraction lives in LiquidGlass.vue).
  * Every class shares: translucent tint, blur + saturate backdrop driven by --glass-blur,
  * a bright top rim, a soft inner glow and a gentle drop shadow. */
@@ -82,159 +50,363 @@
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.36);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 0 24px -6px rgba(255, 255, 255, 0.55),
-    0 10px 30px -8px rgb(var(--brand-800) / 0.18);
+    inset 0 0 24px -6px rgba(255, 255, 255, 0.5),
+    0 12px 32px -10px rgba(15, 23, 42, 0.14);
 }
 
 .glass-panel-light {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.24);
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.6)) saturate(1.6);
   backdrop-filter: blur(calc(var(--glass-blur) * 0.6)) saturate(1.6);
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 .glass-panel-modal {
-  background: rgba(250, 248, 245, 0.82);
+  background: rgba(248, 250, 253, 0.84);
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(1.8);
   backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(1.8);
-  border-color: rgba(255, 255, 255, 0.7);
+  border-color: rgba(255, 255, 255, 0.75);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 30px -8px rgba(255, 255, 255, 0.7),
-    0 30px 60px -16px rgb(var(--brand-900) / 0.35);
+    inset 0 0 30px -8px rgba(255, 255, 255, 0.65),
+    0 28px 60px -16px rgba(15, 23, 42, 0.24);
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.42);
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(1.7);
   backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(1.7);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 0 20px -6px rgba(255, 255, 255, 0.5),
-    0 6px 20px -6px rgb(var(--brand-800) / 0.14);
+    inset 0 0 20px -6px rgba(255, 255, 255, 0.48),
+    0 8px 24px -8px rgba(15, 23, 42, 0.12);
 }
 
-/* Small glass pills / icon buttons */
+/* Small glass pills / secondary frosted buttons */
 .glass-button {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.32));
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.5)) saturate(1.8);
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.5)) saturate(1.8);
-  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.6)) saturate(1.8);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.6)) saturate(1.8);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
-    0 4px 12px -4px rgb(var(--brand-800) / 0.18);
-  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 2px 10px -3px rgba(15, 23, 42, 0.09);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 .glass-button:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.45));
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 4px 14px -4px rgba(15, 23, 42, 0.13);
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.4);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.25)) saturate(1.5);
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.25)) saturate(1.5);
-  box-shadow: inset 0 1px 2px rgb(var(--brand-900) / 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.64);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.4)) saturate(1.6);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.4)) saturate(1.6);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.05),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.72);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .glass-input:focus {
-  background: rgba(255, 255, 255, 0.7);
-  border-color: rgb(var(--brand-500) / 0.5);
-  box-shadow: 0 0 0 4px rgb(var(--brand-500) / 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgb(var(--brand-500) / 0.72);
+  box-shadow:
+    0 0 0 3.5px rgb(var(--brand-500) / 0.16),
+    inset 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 /* Accent glass variants (kept for compatibility) */
 .glass-panel-green {
-  background: rgba(238, 244, 247, 0.4);
+  background: rgb(var(--brand-50) / 0.55);
   border-color: rgb(var(--brand-500) / 0.2);
   box-shadow: 0 8px 32px 0 rgb(var(--brand-500) / 0.1);
 }
 
 .glass-panel-yellow {
-  background: rgba(253, 243, 238, 0.45);
+  background: rgb(var(--accent-50) / 0.55);
   border-color: rgb(var(--accent-500) / 0.2);
   box-shadow: 0 8px 32px 0 rgb(var(--accent-500) / 0.1);
 }
 
 /* Strong glass panel for custom backgrounds */
 .glass-panel-strong {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(15, 20, 30, 0.28);
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(1.7);
   backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(1.7);
-  border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 12px 32px -8px rgba(0, 0, 0, 0.28);
 }
 
 /* Readable dropdown panel */
 .glass-panel-mobile {
-  background: rgba(250, 248, 245, 0.86);
+  background: rgba(248, 250, 253, 0.88);
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(1.8);
   backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(1.8);
-  border-color: rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 40px -10px rgb(var(--brand-900) / 0.3);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 40px -10px rgba(15, 23, 42, 0.24);
 }
 
 @media (max-width: 640px) {
   .glass-panel-mobile {
-    background: rgba(250, 248, 245, 0.95);
+    background: rgba(248, 250, 253, 0.95);
   }
 }
 
-/* Enhanced text contrast for custom backgrounds */
+/* Refined optical text contrast for custom backgrounds (photo/wallpaper mode) */
 .custom-bg-text {
-  color: white !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
-.custom-bg-text h1,
-.custom-bg-text h2,
-.custom-bg-text h3,
-.custom-bg-text h4,
-.custom-bg-text h5,
-.custom-bg-text h6 {
-  color: white !important;
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.95);
+.custom-bg-text :is(h1, h2, h3, h4, h5, h6) {
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
   font-weight: 700;
 }
 
-.custom-bg-text p,
-.custom-bg-text span,
-.custom-bg-text div {
-  color: white !important;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+.custom-bg-text h1 .text-transparent {
+  color: #fff;
+  background: none;
 }
 
-.custom-bg-text .text-slate-500,
-.custom-bg-text .text-slate-600,
-.custom-bg-text .text-slate-700,
-.custom-bg-text .text-slate-800 {
-  color: rgba(255, 255, 255, 0.95) !important;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+.custom-bg-text :is(
+  .text-slate-500,
+  .text-slate-600,
+  .text-slate-700,
+  .text-slate-800,
+  [class*="text-slate-600/"],
+  [class*="text-slate-700/"],
+  [class*="text-slate-800/"],
+  .text-sage-900,
+  .text-red-900,
+  .text-brand-900,
+  .text-ember-800,
+  .text-ember-900
+):not(input):not(textarea):not(select) {
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
-.custom-bg-text .text-slate-400 {
-  color: rgba(255, 255, 255, 0.85) !important;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+.custom-bg-text :is(.text-slate-400, [class*="text-slate-400/"]):not(input):not(textarea):not(select) {
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
 }
 
-/* Text on buttons sits on a solid/glass fill already: the heavy photo-mode halo above
- * made bold CJK glyphs (e.g. 「复」) look smeared, so keep only a light shadow there. */
+/* AI markdown prose on translucent glass card */
+.custom-bg-text .prose-ember,
+.custom-bg-text .prose-ember :is(h1, h2, h3, h4, h5, h6, strong) {
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.26);
+}
+
+.custom-bg-text .prose-ember :where(code) {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  text-shadow: none;
+}
+
+/* Text on buttons sits on a solid/glass fill already: keep shadow crisp and subtle */
+.custom-bg-text button,
 .custom-bg-text button span,
 .custom-bg-text button div {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+/* Inputs & textareas over dark translucent glass surfaces */
+.custom-bg-text :is(input, textarea, select) {
+  color: rgba(255, 255, 255, 0.96);
+  caret-color: #fff;
+  text-shadow: none;
+}
+
+.custom-bg-text :is(input, textarea)::placeholder {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* Explicitly light surfaces: zero-specificity default ink overrides inherited white
+ * while letting semantic utilities (text-brand-*, text-red-*, text-sage-*, text-ember-*) win untouched. */
+:where(
+  .custom-bg-text .bg-white,
+  .custom-bg-text .bg-red-100,
+  .custom-bg-text .bg-red-200,
+  .custom-bg-text .bg-sage-50,
+  .custom-bg-text .bg-sage-100,
+  .custom-bg-text .bg-sage-200,
+  .custom-bg-text .bg-slate-100,
+  .custom-bg-text .bg-ember-50,
+  .custom-bg-text .bg-ember-100,
+  .custom-bg-text .bg-ember-200,
+  .custom-bg-text .glass-light-surface,
+  .custom-bg-text .lg-modal-light
+) {
+  color: #0f172a;
+}
+
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-red-200,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-sage-200,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .bg-ember-200,
+  .glass-light-surface,
+  .lg-modal-light
+),
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-red-200,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-sage-200,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .bg-ember-200,
+  .glass-light-surface,
+  .lg-modal-light
+) * {
+  text-shadow: none;
+}
+
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .glass-light-surface,
+  .lg-modal-light
+) :is(h1, h2, h3, h4, h5, h6) {
+  color: #0f172a;
+}
+
+/* Keep neutral slate text dark inside explicitly light surfaces */
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-red-200,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-sage-200,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .bg-ember-200,
+  .glass-light-surface,
+  .lg-modal-light
+):is(.text-slate-600, .text-slate-700, .text-slate-800),
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-red-200,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-sage-200,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .bg-ember-200,
+  .glass-light-surface,
+  .lg-modal-light
+) :is(.text-slate-600, .text-slate-700, .text-slate-800) {
+  color: #334155;
+}
+
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .glass-light-surface,
+  .lg-modal-light
+):is(.text-slate-400, .text-slate-500),
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .glass-light-surface,
+  .lg-modal-light
+) :is(.text-slate-400, .text-slate-500) {
+  color: #64748b;
+}
+
+/* Crisp dark ink for code/pre inside light boxes (e.g. AI markdown blocks) */
+.custom-bg-text :is(.bg-white, .bg-slate-100, .bg-sage-50, .glass-light-surface, .lg-modal-light) :is(code, pre),
+.custom-bg-text :is(code, pre):is(.bg-white, .bg-slate-100, .bg-sage-50, .glass-light-surface, .lg-modal-light) {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+.custom-bg-text pre.bg-slate-100 code {
+  background-color: transparent;
+}
+
+/* Inputs & textareas inside explicitly light surfaces keep dark ink */
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .glass-light-surface,
+  .lg-modal-light
+) :is(input, textarea, select),
+.custom-bg-text :is(input, textarea, select):is(.bg-white, .bg-red-100, .bg-sage-50, .bg-slate-100, .glass-light-surface) {
+  color: #0f172a;
+  caret-color: #0f172a;
+}
+
+.custom-bg-text :is(
+  .bg-white,
+  .bg-red-100,
+  .bg-sage-50,
+  .bg-sage-100,
+  .bg-slate-100,
+  .bg-ember-50,
+  .bg-ember-100,
+  .glass-light-surface,
+  .lg-modal-light
+) :is(input, textarea)::placeholder,
+.custom-bg-text :is(input, textarea):is(.bg-white, .bg-red-100, .bg-sage-50, .bg-slate-100, .glass-light-surface)::placeholder {
+  color: #64748b;
 }
 
 /* Enhanced glass panels for custom backgrounds */
 .custom-bg-text .glass-panel,
 .custom-bg-text .glass-card {
-  background: rgba(255, 255, 255, 0.1) !important;
-  backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+  background: rgba(15, 20, 30, 0.28) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(1.7) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.25)) saturate(1.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 12px 36px -10px rgba(0, 0, 0, 0.32) !important;
 }
 
 /* HTML content styling in questions */
@@ -252,49 +424,48 @@
   background-color: rgb(var(--brand-500) / 0.1) !important;
 }
 
-/* Palette — "Harbor & Ember" (see tailwind.config.js) */
+/* Palette — "Glacier & Coral" (see tailwind.config.js & src/utils/theme.ts) */
 :root {
-  --paper: #F4F1EC;
-  --ink: #1C2733;
-  /* Theme colours as "R G B" triplets (default preset 港湾蓝 · 余烬橙).
+  --paper: #F5F7FB;
+  --ink: #0F172A;
+  /* Theme colours as "R G B" triplets (default preset 晴空蓝 · 珊瑚光 / Glacier & Coral).
    * Overridden on <html style> by the theme picker / the pre-paint script in index.html. */
-  --brand-50: 238 244 247;
-  --brand-100: 218 231 238;
-  --brand-200: 179 206 221;
-  --brand-300: 131 175 199;
-  --brand-400: 76 136 170;
-  --brand-500: 42 107 144;
-  --brand-600: 30 86 119;
-  --brand-700: 24 69 98;
-  --brand-800: 20 56 79;
-  --brand-900: 15 42 59;
-  --accent-50: 253 243 238;
-  --accent-100: 251 227 215;
-  --accent-200: 246 196 171;
-  --accent-300: 239 161 125;
-  --accent-400: 230 130 90;
-  --accent-500: 215 103 62;
-  --accent-600: 183 82 47;
-  --accent-700: 146 65 40;
-  --accent-800: 110 50 33;
-  --accent-900: 78 36 24;
-  --sage-50: 240 246 242;
-  --sage-100: 221 235 226;
-  --sage-200: 186 215 197;
-  --sage-300: 143 189 161;
-  --sage-400: 98 160 123;
-  --sage-500: 63 132 92;
-  --sage-600: 48 106 73;
-  --sage-700: 39 84 59;
-  --sage-800: 31 66 48;
-  --sage-900: 24 51 38;
+  --brand-50: 239 247 255;
+  --brand-100: 219 238 255;
+  --brand-200: 182 220 255;
+  --brand-300: 126 194 255;
+  --brand-400: 60 160 255;
+  --brand-500: 10 132 255;
+  --brand-600: 0 102 214;
+  --brand-700: 0 81 174;
+  --brand-800: 5 66 138;
+  --brand-900: 10 49 99;
+  --accent-50: 255 243 240;
+  --accent-100: 255 228 221;
+  --accent-200: 255 200 186;
+  --accent-300: 255 160 138;
+  --accent-400: 255 126 102;
+  --accent-500: 242 92 67;
+  --accent-600: 217 67 43;
+  --accent-700: 181 51 32;
+  --accent-800: 143 41 27;
+  --accent-900: 107 33 23;
+  --sage-50: 236 253 245;
+  --sage-100: 209 250 229;
+  --sage-200: 167 243 208;
+  --sage-300: 110 231 183;
+  --sage-400: 52 211 153;
+  --sage-500: 16 185 129;
+  --sage-600: 5 150 105;
+  --sage-700: 4 120 87;
+  --sage-800: 6 95 70;
+  --sage-900: 6 78 59;
   /* legacy aliases */
   --harbor-500: rgb(var(--brand-500));
   --harbor-600: rgb(var(--brand-600));
   --harbor-700: rgb(var(--brand-700));
   --ember-400: rgb(var(--accent-400));
   --ember-500: rgb(var(--accent-500));
-  --sage-500: rgb(var(--sage-500));
 
   /* Dynamic glass blur value (overwritten by the settings slider) */
   --glass-blur: 16px;
@@ -308,6 +479,7 @@
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -343,7 +515,6 @@
 
 /* 减少不必要的重绘 */
 img {
-  image-rendering: optimizeSpeed;
   image-rendering: -webkit-optimize-contrast;
 }
 
@@ -419,9 +590,9 @@ img {
 }
 
 .custom-select:focus {
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%238b5cf6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%230A84FF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
   border-color: rgb(var(--brand-500));
-  box-shadow: 0 0 0 3px rgb(var(--brand-500) / 0.1);
+  box-shadow: 0 0 0 3px rgb(var(--brand-500) / 0.14);
 }
 
 .custom-select option {
@@ -439,8 +610,7 @@ img {
   color: #1e293b;
 }
 
-.custom-select option:checked,
-.custom-select option:selected {
+.custom-select option:checked {
   background: linear-gradient(135deg, rgb(var(--brand-500)), rgb(var(--brand-600)));
   color: white;
   font-weight: 600;
@@ -510,22 +680,6 @@ img {
   animation-delay: 0s;
 }
 
-/* AI Answer Animation */
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-scale-in {
-  animation: scale-in 0.3s ease-out;
-}
-
 /* AI Answer Prose Styling */
 .prose-ember {
   color: rgb(var(--accent-600));
@@ -565,8 +719,9 @@ img {
 .liquid-glass {
   isolation: isolate;
   box-shadow:
-    0 6px 24px rgba(15, 23, 42, 0.12),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+    0 12px 40px -12px rgba(15, 23, 42, 0.22),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px rgba(255, 255, 255, 0.26);
 }
 
 .liquid-glass__defs {
@@ -594,26 +749,27 @@ img {
 
 /* Safari / Firefox fallback */
 .liquid-glass--fallback > .liquid-glass__backdrop {
-  backdrop-filter: blur(var(--lg-fallback-blur, 18px)) saturate(1.8) brightness(1.05);
-  -webkit-backdrop-filter: blur(var(--lg-fallback-blur, 18px)) saturate(1.8) brightness(1.05);
+  backdrop-filter: blur(var(--lg-fallback-blur, 18px)) saturate(1.85) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--lg-fallback-blur, 18px)) saturate(1.85) brightness(1.04);
 }
 
-/* Tint + inner glow (both modes), like the reference's ::before layer */
+/* Tint + crisp optical inner specular rim (both modes) */
 .liquid-glass__tint {
   background-color: var(--lg-tint-override, var(--lg-tint, rgba(255, 255, 255, 0.12)));
   box-shadow:
-    inset 0 0 20px -5px rgba(255, 255, 255, 0.45),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 22px -6px rgba(255, 255, 255, 0.34);
 }
 
 /* Fallback gets a stronger CSS rim to imitate the specular highlight */
 .liquid-glass--fallback > .liquid-glass__tint {
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.25),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.35),
-    inset -1px 0 0 0 rgba(255, 255, 255, 0.35),
-    inset 0 0 22px -4px rgba(255, 255, 255, 0.6);
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.34),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 24px -4px rgba(255, 255, 255, 0.56);
 }
 .liquid-glass--fallback > .liquid-glass__tint::after {
   content: '';
@@ -622,7 +778,7 @@ img {
   border-radius: inherit;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.34) 0%,
     rgba(255, 255, 255, 0.05) 35%,
     rgba(255, 255, 255, 0) 60%,
     rgba(255, 255, 255, 0.12) 100%
@@ -632,36 +788,267 @@ img {
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass__tint {
-    background-color: rgba(255, 255, 255, 0.75);
+    background-color: rgba(255, 255, 255, 0.78);
   }
 }
 
-/* Faint study-grid in the default background so refraction has detail to bend */
-.bg-study-grid {
-  background-image:
-    linear-gradient(rgb(var(--brand-700) / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--brand-700) / 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 90%);
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 90%);
+/* ------------------------------------------------------------------
+ * Optical Liquid Glass Surface & Modal Variants
+ * ------------------------------------------------------------------ */
+
+/* Custom photo background: clean neutral optical dark-crystal glass
+ * (skips modal variants, Control Center modules, and explicit .lg-keep-tint) */
+.custom-bg-text .liquid-glass:not(.lg-modal-dark):not(.lg-modal-light):not(.lg-keep-tint):not(.cc-glass) {
+  --lg-tint-override: rgba(15, 20, 30, 0.28);
 }
 
-/* Custom photo background: thinner tint so the photo shows through */
-.custom-bg-text .liquid-glass {
-  /* faint ink tint keeps white text readable on bright photos (clouds, beaches) */
-  --lg-tint-override: rgb(var(--brand-900) / 0.2);
+/* Preserve a LiquidGlass component's own `tint` prop even on photo backgrounds */
+.liquid-glass.lg-keep-tint,
+.custom-bg-text .liquid-glass.lg-keep-tint {
+  --lg-tint-override: initial;
 }
-.custom-bg-text .glass-button {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12));
-  border-color: rgba(255, 255, 255, 0.45);
+
+/* Explicit surface presets */
+.lg-surface-photo,
+.liquid-glass.lg-surface-photo {
+  --lg-tint-override: rgba(15, 20, 30, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.95);
 }
-.custom-bg-text .glass-button:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.18));
+
+.lg-surface-light,
+.liquid-glass.lg-surface-light {
+  --lg-tint-override: rgba(255, 255, 255, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  color: #0f172a;
 }
-.custom-bg-text .glass-input {
-  background: rgb(var(--brand-900) / 0.18);
-  border-color: rgba(255, 255, 255, 0.35);
+
+/* Dark-crystal optical modal (visible refracting bevel + high-legibility dark crystal tint) */
+.lg-modal-dark,
+.liquid-glass.lg-modal-dark,
+.custom-bg-text .liquid-glass.lg-modal-dark {
+  --lg-tint-override: rgba(14, 18, 28, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  box-shadow:
+    0 24px 64px -16px rgba(0, 0, 0, 0.52),
+    0 4px 14px rgba(0, 0, 0, 0.24),
+    0 0 0 0.5px rgba(255, 255, 255, 0.18);
 }
+.lg-modal-dark > .liquid-glass__tint {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 26px -8px rgba(255, 255, 255, 0.22);
+}
+
+.lg-modal-dark :is(h1, h2, h3, h4, h5, h6) {
+  color: rgba(255, 255, 255, 0.98);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+:where(.lg-modal-dark label) {
+  color: rgba(255, 255, 255, 0.88);
+}
+.lg-modal-dark :is(.text-slate-700, .text-slate-800, .text-slate-900):not(input):not(textarea):not(select) {
+  color: rgba(255, 255, 255, 0.95);
+}
+.lg-modal-dark :is(.text-slate-600, [class*="text-slate-600/"]):not(input):not(textarea):not(select) {
+  color: rgba(255, 255, 255, 0.84);
+}
+.lg-modal-dark :is(.text-slate-400, .text-slate-500, [class*="text-slate-400/"]):not(input):not(textarea):not(select) {
+  color: rgba(255, 255, 255, 0.66);
+}
+.lg-modal-dark :is(.border-slate-100, .border-slate-200, .border-gray-200) {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Nested controls, close buttons & option rows inside .lg-modal-dark */
+.lg-modal-dark :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select
+):not(.bg-white):not(.glass-light-surface) {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.96);
+  caret-color: #fff;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+.lg-modal-dark :is(input, textarea):not(.bg-white):not(.glass-light-surface)::placeholder {
+  color: rgba(255, 255, 255, 0.52);
+}
+.lg-modal-dark :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select
+):not(.bg-white):not(.glass-light-surface):focus {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgb(var(--brand-400) / 0.85);
+  box-shadow:
+    0 0 0 3.5px rgb(var(--brand-500) / 0.28),
+    inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  outline: none;
+}
+.lg-modal-dark select option,
+.custom-bg-text select option {
+  background: #141a24;
+  color: #f8fafc;
+}
+.lg-modal-dark .custom-select,
+.custom-bg-text .custom-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23e2e8f0' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+.lg-modal-dark .custom-select:focus,
+.custom-bg-text .custom-select:focus {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+.lg-modal-dark :is(.lg-modal-close, button.rounded-full.text-slate-400, button.rounded-full.text-slate-500) {
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: none;
+}
+.lg-modal-dark :is(.lg-modal-close, button.rounded-full.text-slate-400, button.rounded-full.text-slate-500):hover,
+.lg-modal-dark :is(button, a):is(.hover\:bg-slate-100\/50, .hover\:bg-slate-100, .hover\:bg-slate-200, .hover\:bg-white\/50):hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.lg-modal-dark .lg-option-row {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: none;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.lg-modal-dark .lg-option-row:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Explicit light islands inside .lg-modal-dark preserve dark ink */
+.lg-modal-dark :is(.bg-white, .glass-light-surface) {
+  color: #0f172a;
+  text-shadow: none;
+}
+.lg-modal-dark :is(.bg-white, .glass-light-surface) * {
+  text-shadow: none;
+}
+.lg-modal-dark :is(.bg-white, .glass-light-surface) :is(.text-slate-600, .text-slate-700, .text-slate-800) {
+  color: #334155;
+}
+.lg-modal-dark :is(.bg-white, .glass-light-surface) :is(.text-slate-400, .text-slate-500) {
+  color: #64748b;
+}
+
+/* Light-crystal frosted modal (for light mode or explicit light popovers) */
+.lg-modal-light,
+.liquid-glass.lg-modal-light,
+.custom-bg-text .liquid-glass.lg-modal-light {
+  --lg-tint-override: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: #0f172a;
+  text-shadow: none;
+  box-shadow:
+    0 24px 60px -16px rgba(15, 23, 42, 0.22),
+    0 4px 14px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px rgba(255, 255, 255, 0.8);
+}
+.lg-modal-light > .liquid-glass__tint {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 28px -8px rgba(255, 255, 255, 0.65);
+}
+
+/* Frosted secondary buttons & inputs on photo backgrounds and dark-crystal modals */
+.custom-bg-text .glass-button,
+.lg-modal-dark .glass-button {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 14px -4px rgba(0, 0, 0, 0.24);
+}
+.custom-bg-text .glass-button:hover,
+.lg-modal-dark .glass-button:hover {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.44);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 6px 18px -4px rgba(0, 0, 0, 0.28);
+}
+.custom-bg-text .glass-button:is(.text-slate-600, .text-slate-700, .text-slate-800, .text-brand-600, .text-brand-700),
+.lg-modal-dark .glass-button:is(.text-slate-600, .text-slate-700, .text-slate-800, .text-brand-600, .text-brand-700) {
+  color: rgba(255, 255, 255, 0.96);
+}
+.custom-bg-text .glass-button:is(.text-ember-600, .text-ember-700),
+.lg-modal-dark .glass-button:is(.text-ember-600, .text-ember-700) {
+  color: rgb(var(--accent-200));
+}
+
+.custom-bg-text .glass-input,
+.lg-modal-dark .glass-input {
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.96);
+  caret-color: #fff;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+.custom-bg-text .glass-input::placeholder,
+.lg-modal-dark .glass-input::placeholder {
+  color: rgba(255, 255, 255, 0.56);
+}
+.custom-bg-text .glass-input:focus,
+.lg-modal-dark .glass-input:focus {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgb(var(--brand-400) / 0.85);
+  box-shadow:
+    0 0 0 3.5px rgb(var(--brand-500) / 0.28),
+    inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Restore light frosted controls inside explicit light modals even over photo backgrounds */
+.custom-bg-text .lg-modal-light .glass-button {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #334155;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 2px 10px -3px rgba(15, 23, 42, 0.09);
+}
+.custom-bg-text .lg-modal-light .glass-button:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+.custom-bg-text .lg-modal-light .glass-input {
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  caret-color: #0f172a;
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.05),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.72);
+}
+.custom-bg-text .lg-modal-light .glass-input:focus {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgb(var(--brand-500) / 0.72);
+  box-shadow: 0 0 0 3.5px rgb(var(--brand-500) / 0.16);
+}
+
 /* Entrance animation for glass popovers/modals: transform only.
  * (Animating opacity would temporarily turn the element into a backdrop root
  *  and the refraction would "pop" in at the end.) */
@@ -686,12 +1073,13 @@ img {
 }
 
 .cc-glass {
-  color: #fff;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
   /* keep the drop shadow inside the 10px gap: a bigger shadow would be
      captured (and refracted) by the neighbouring module's backdrop */
   box-shadow:
     0 2px 6px -2px rgba(0, 0, 0, 0.35),
-    0 0 0 0.5px rgba(0, 0, 0, 0.12);
+    0 0 0 0.5px rgba(255, 255, 255, 0.18);
   transition: transform 0.15s ease;
 }
 /* tint lightens on hover (LiquidGlass reads --lg-tint-override) */
@@ -710,7 +1098,7 @@ button.cc-glass:disabled {
 .cc-glass .cc-title,
 .cc-glass .cc-sub,
 .cc-glass svg {
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
 }
 .cc-title {
   display: block;

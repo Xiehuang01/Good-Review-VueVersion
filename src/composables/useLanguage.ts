@@ -7,13 +7,31 @@ interface LanguageContext {
   t: (path: string) => string
 }
 
+const LANGUAGE_STORAGE_KEY = 'goodreview-language'
 const LanguageKey: InjectionKey<LanguageContext> = Symbol('language')
 
+function readStoredLanguage(): Language {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    if (saved === 'en' || saved === 'cn') {
+      return saved
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  return 'cn' // Default to Chinese for Chaoxing users
+}
+
 export function provideLanguage() {
-  const language = ref<Language>('cn') // Default to Chinese for Chaoxing users
+  const language = ref<Language>(readStoredLanguage())
 
   const setLanguage = (lang: Language) => {
     language.value = lang
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, lang)
+    } catch {
+      /* ignore storage errors */
+    }
   }
 
   // Keep <html lang> in sync so the browser picks Simplified-Chinese glyph variants
@@ -25,12 +43,17 @@ export function provideLanguage() {
 
   const t = (path: string): string => {
     const keys = path.split('.')
-    let current: any = translations[language.value]
+    let current: unknown = translations[language.value]
     for (const key of keys) {
-      if (current[key] === undefined) return path
-      current = current[key]
+      if (current === null || current === undefined || typeof current !== 'object') {
+        return path
+      }
+      current = (current as Record<string, unknown>)[key]
+      if (current === undefined || current === null) {
+        return path
+      }
     }
-    return current as string
+    return typeof current === 'string' ? current : path
   }
 
   const context = {

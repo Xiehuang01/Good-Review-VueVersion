@@ -1,147 +1,282 @@
 <template>
-  <div ref="containerRef" class="max-w-2xl mx-auto h-full flex flex-col items-center justify-center pt-8">
-    
+  <div ref="containerRef" class="max-w-2xl mx-auto h-full flex flex-col items-center justify-center pt-8 pb-14">
+
     <!-- Header Text -->
     <div :class="['text-center transition-all duration-500', isEating ? 'opacity-0 translate-y-[-20px]' : 'opacity-100']">
-      <h2 class="text-4xl font-black text-slate-800 drop-shadow-sm mb-2">{{ t('import.title') }}</h2>
+      <h2 class="text-4xl font-black tracking-tight text-slate-800 drop-shadow-sm mb-2">{{ t('import.title') }}</h2>
       <p class="text-slate-600 font-medium">{{ t('import.subtitle') }}</p>
     </div>
 
     <!-- The Monster Container -->
-    <div class="relative mt-8 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center">
-       
-       <!-- Success Message (Burp) -->
-       <div v-if="isFinished" class="absolute -top-20 z-50 animate-bounce">
-          <div class="bg-white px-6 py-3 rounded-2xl shadow-xl border-2 border-brand-200 text-brand-600 font-black text-xl whitespace-nowrap">
-             {{ t('import.success') }}
-          </div>
-          <div class="w-4 h-4 bg-white border-r-2 border-b-2 border-brand-200 transform rotate-45 mx-auto -mt-2"></div>
-       </div>
+    <div class="relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center">
 
-       <!-- Monster Body -->
-       <div 
-          ref="monsterBodyRef"
+      <!-- Success Message (Burp) -->
+      <div v-if="isFinished" class="absolute -top-20 z-50 animate-bounce flex flex-col items-center">
+        <LiquidGlass
+          :radius="18"
+          :bezel="12"
+          :blur="0.5"
+          :specular-opacity="0.75"
+          :specular-saturation="5"
+          :tint="hasPhotoBg ? 'rgba(16, 185, 129, 0.34)' : 'rgba(236, 253, 245, 0.85)'"
           :class="[
-              'relative w-full h-full glass-panel rounded-[3rem] sm:rounded-[4rem]',
-              'flex flex-col items-center p-8 transition-all duration-300',
-              isEating ? 'animate-chew' : 'animate-wobble-slow',
-              isFinished ? 'animate-swallow' : ''
+            'lg-keep-tint px-6 py-3 font-black text-xl whitespace-nowrap border',
+            hasPhotoBg
+              ? 'text-emerald-100 border-emerald-300/45'
+              : 'text-emerald-700 border-emerald-300/75'
           ]"
-       >
-          <!-- Antenna / Name Input -->
-          <div class="absolute -top-6 w-full flex justify-center z-20">
-              <div class="bg-white/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/50 shadow-sm flex items-center gap-2 transform hover:-translate-y-1 transition-transform">
-                   <Sparkles :size="14" class="text-brand-500"/>
-                   <input 
-                      v-model="bankName"
-                      type="text" 
-                      :placeholder="t('import.namePlaceholder')"
-                      class="bg-transparent border-none outline-none text-sm font-bold text-slate-700 placeholder:text-slate-400 w-40 text-center"
-                   />
-              </div>
+        >
+          {{ t('import.success') }}
+        </LiquidGlass>
+        <div
+          :class="[
+            'w-3.5 h-3.5 transform rotate-45 -mt-2 border-r border-b',
+            hasPhotoBg
+              ? 'bg-emerald-500/35 border-emerald-300/45 backdrop-blur-sm'
+              : 'bg-emerald-50/85 border-emerald-300/75'
+          ]"
+        ></div>
+      </div>
+
+      <!-- Monster Body (Translucent Crystal Glass Spirit) -->
+      <LiquidGlass
+        :radius="52"
+        :thickness="80"
+        :bezel="28"
+        :blur="0.55"
+        :specular-opacity="0.8"
+        :specular-saturation="5.5"
+        :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.24)' : 'rgba(255, 255, 255, 0.38)'"
+        :class="[
+          'relative w-full h-full flex flex-col items-center p-7 sm:p-8 transition-all duration-300',
+          isShaking
+            ? 'animate-shake'
+            : isEating
+              ? 'animate-chew'
+              : 'animate-wobble-slow hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]',
+          isFinished ? 'animate-swallow' : ''
+        ]"
+      >
+        <!-- Antenna / Name Input -->
+        <div class="absolute -top-6 w-full flex justify-center z-20">
+          <LiquidGlass
+            radius="pill"
+            :thickness="56"
+            :bezel="14"
+            :blur="0.45"
+            :specular-opacity="0.72"
+            :specular-saturation="5"
+            :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.44)' : 'rgba(255, 255, 255, 0.68)'"
+            class="lg-keep-tint px-4 py-2 flex items-center gap-2 transform hover:-translate-y-1 transition-transform"
+          >
+            <Sparkles :size="14" :class="hasPhotoBg ? 'text-brand-300 shrink-0' : 'text-brand-500 shrink-0'" />
+            <input
+              v-model="bankName"
+              type="text"
+              :placeholder="t('import.namePlaceholder')"
+              :disabled="isEating || isFinished"
+              :class="[
+                'bg-transparent border-none outline-none text-sm font-bold w-40 sm:w-44 text-center',
+                hasPhotoBg
+                  ? 'text-white placeholder:text-white/60'
+                  : 'text-slate-700 placeholder:text-slate-400'
+              ]"
+            />
+          </LiquidGlass>
+        </div>
+
+        <!-- Eyes -->
+        <div class="flex gap-8 mb-6 mt-4 z-20">
+          <div
+            :class="[
+              'w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center relative overflow-hidden transition-all',
+              hasPhotoBg
+                ? 'bg-white/90 ring-4 ring-white/25 shadow-[inset_0_4px_10px_rgba(15,23,42,0.18),0_6px_16px_rgba(0,0,0,0.22)]'
+                : 'bg-white/95 ring-4 ring-white/65 shadow-[inset_0_4px_10px_rgba(15,23,42,0.12),0_4px_12px_rgba(15,23,42,0.08)]'
+            ]"
+          >
+            <div
+              class="w-8 h-8 bg-slate-900 rounded-full transition-transform duration-75 relative shadow-sm"
+              :style="{ transform: `translate(${pupilPos.x}px, ${pupilPos.y}px)` }"
+            >
+              <div class="w-3 h-3 bg-white rounded-full absolute top-1.5 right-1.5 opacity-85"></div>
+              <div class="w-1.5 h-1.5 bg-white/60 rounded-full absolute bottom-1.5 left-2"></div>
+            </div>
+          </div>
+          <div
+            :class="[
+              'w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center relative overflow-hidden transition-all',
+              hasPhotoBg
+                ? 'bg-white/90 ring-4 ring-white/25 shadow-[inset_0_4px_10px_rgba(15,23,42,0.18),0_6px_16px_rgba(0,0,0,0.22)]'
+                : 'bg-white/95 ring-4 ring-white/65 shadow-[inset_0_4px_10px_rgba(15,23,42,0.12),0_4px_12px_rgba(15,23,42,0.08)]'
+            ]"
+          >
+            <div
+              class="w-8 h-8 bg-slate-900 rounded-full transition-transform duration-75 relative shadow-sm"
+              :style="{ transform: `translate(${pupilPos.x}px, ${pupilPos.y}px)` }"
+            >
+              <div class="w-3 h-3 bg-white rounded-full absolute top-1.5 right-1.5 opacity-85"></div>
+              <div class="w-1.5 h-1.5 bg-white/60 rounded-full absolute bottom-1.5 left-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mouth (Dropzone/Input) -->
+        <div class="w-full flex-1 relative group z-10">
+          <!-- Teeth Top -->
+          <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-20 pointer-events-none">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="w-8 h-5 sm:h-6 bg-white/85 rounded-b-xl border border-white/60 shadow-sm backdrop-blur-sm"
+            ></div>
           </div>
 
-          <!-- Eyes -->
-          <div class="flex gap-8 mb-6 mt-4 z-20">
-              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-full shadow-inner flex items-center justify-center relative overflow-hidden border-4 border-white/20">
-                  <div 
-                      class="w-8 h-8 bg-slate-800 rounded-full transition-transform duration-75"
-                      :style="{ transform: `translate(${pupilPos.x}px, ${pupilPos.y}px)` }"
-                  >
-                       <div class="w-3 h-3 bg-white rounded-full absolute top-1 right-1 opacity-50"></div>
-                  </div>
-              </div>
-              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-full shadow-inner flex items-center justify-center relative overflow-hidden border-4 border-white/20">
-                  <div 
-                      class="w-8 h-8 bg-slate-800 rounded-full transition-transform duration-75"
-                      :style="{ transform: `translate(${pupilPos.x}px, ${pupilPos.y}px)` }"
-                  >
-                       <div class="w-3 h-3 bg-white rounded-full absolute top-1 right-1 opacity-50"></div>
-                  </div>
-              </div>
+          <div
+            :class="[
+              'w-full h-full rounded-[2rem] border-2 transition-all duration-300 relative overflow-hidden shadow-inner',
+              hasPhotoBg
+                ? isDragOver
+                  ? 'bg-brand-500/25 scale-[1.03] border-brand-300/65'
+                  : jsonText
+                    ? 'bg-slate-950/45 border-white/25'
+                    : 'bg-slate-950/35 border-white/15 hover:bg-slate-950/45'
+                : isDragOver
+                  ? 'bg-brand-500/15 scale-[1.03] border-brand-400/60'
+                  : jsonText
+                    ? 'bg-white/55 border-white/75'
+                    : 'bg-slate-900/[0.06] border-slate-900/[0.06] hover:bg-slate-900/[0.09]'
+            ]"
+            @dragover.prevent="handleDragOver"
+            @dragleave="handleDragLeave"
+            @drop.prevent="handleDrop"
+          >
+            <textarea
+              v-model="jsonText"
+              :placeholder="isDragOver ? t('import.dragDrop') : ''"
+              :disabled="isEating || isFinished"
+              :class="[
+                'w-full h-full bg-transparent p-6 pt-8 outline-none resize-none font-mono text-xs text-center',
+                hasPhotoBg
+                  ? 'text-white/95 placeholder:text-white/55'
+                  : 'text-slate-700 placeholder:text-slate-400/80'
+              ]"
+            />
+
+            <!-- Placeholder hint when empty -->
+            <div
+              v-if="!jsonText && !isDragOver"
+              :class="[
+                'absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-6 text-center',
+                hasPhotoBg ? 'text-white/65' : 'text-slate-500/70'
+              ]"
+            >
+              <Upload :size="30" class="mb-2 opacity-60" />
+              <span class="text-sm font-bold tracking-wide opacity-80">{{ t('import.jsonLabel') }}</span>
+              <span class="text-xs font-medium opacity-60 mt-1">{{ t('import.textareaPlaceholder') }}</span>
+            </div>
           </div>
 
-          <!-- Mouth (Dropzone/Input) -->
-          <div class="w-full flex-1 relative group z-10">
-              <!-- Teeth Top -->
-              <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1 z-20">
-                   <div v-for="i in 5" :key="i" class="w-8 h-6 bg-white rounded-b-xl shadow-sm"></div>
-              </div>
-
-              <div 
-                  :class="[
-                      'w-full h-full bg-slate-900/10 rounded-[2rem] border-4 border-transparent',
-                      'transition-all duration-300 relative overflow-hidden shadow-inner',
-                      isDragOver ? 'bg-brand-500/20 scale-105 border-brand-400/50' : 'hover:bg-slate-900/15',
-                      jsonText ? 'bg-white/30' : ''
-                  ]"
-                  @dragover.prevent="handleDragOver"
-                  @dragleave="handleDragLeave"
-                  @drop.prevent="handleDrop"
-              >
-                  <textarea
-                      v-model="jsonText"
-                      :placeholder="isDragOver ? t('import.dragDrop') : 'Paste JSON here...'"
-                      :disabled="isEating"
-                      class="w-full h-full bg-transparent p-6 pt-8 outline-none resize-none text-slate-700 font-mono text-xs text-center placeholder:text-slate-400/70"
-                  />
-                  
-                  <!-- Placeholder hint when empty -->
-                  <div v-if="!jsonText && !isDragOver" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-slate-400/60">
-                       <Upload :size="32" class="mb-2 opacity-50" />
-                       <span class="text-sm font-bold uppercase tracking-widest opacity-50">{{ t('import.jsonLabel') }}</span>
-                  </div>
-              </div>
-
-               <!-- Teeth Bottom -->
-               <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-20">
-                   <div v-for="i in 5" :key="i" class="w-8 h-6 bg-white rounded-t-xl shadow-sm"></div>
-               </div>
+          <!-- Teeth Bottom -->
+          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-20 pointer-events-none">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="w-8 h-5 sm:h-6 bg-white/85 rounded-t-xl border border-white/60 shadow-sm backdrop-blur-sm"
+            ></div>
           </div>
+        </div>
 
-          <!-- Hands (Decoration) -->
-          <div class="absolute -left-4 top-1/2 w-8 h-12 bg-white/30 rounded-l-xl -rotate-12 backdrop-blur-sm border border-white/40"></div>
-          <div class="absolute -right-4 top-1/2 w-8 h-12 bg-white/30 rounded-r-xl rotate-12 backdrop-blur-sm border border-white/40"></div>
+        <!-- Glass Hands (Decoration) -->
+        <div
+          :class="[
+            'absolute -left-3.5 top-1/2 w-7 h-12 rounded-l-2xl -rotate-12 backdrop-blur-md border pointer-events-none',
+            hasPhotoBg
+              ? 'bg-white/[0.18] border-white/35 shadow-lg shadow-black/20'
+              : 'bg-white/55 border-white/80 shadow-md shadow-slate-900/10'
+          ]"
+        ></div>
+        <div
+          :class="[
+            'absolute -right-3.5 top-1/2 w-7 h-12 rounded-r-2xl rotate-12 backdrop-blur-md border pointer-events-none',
+            hasPhotoBg
+              ? 'bg-white/[0.18] border-white/35 shadow-lg shadow-black/20'
+              : 'bg-white/55 border-white/80 shadow-md shadow-slate-900/10'
+          ]"
+        ></div>
 
-          <!-- Feed Button -->
-          <div class="mt-6 w-full relative z-20">
-              <button
-                  @click="handleFeed"
-                  :disabled="!jsonText || isEating"
-                  :class="[
-                      'w-full py-4 rounded-xl font-black text-lg shadow-lg transition-all',
-                      'flex items-center justify-center gap-2',
-                      isEating 
-                          ? 'bg-brand-400 cursor-wait scale-95' 
-                          : !jsonText 
-                              ? 'bg-slate-300/50 text-slate-400 cursor-not-allowed' 
-                              : 'bg-brand-600 hover:bg-brand-500 text-white hover:scale-[1.02] hover:-translate-y-1 shadow-brand-500/40'
-                  ]"
-              >
-                  {{ isEating ? t('import.eating') : t('import.btnText') }}
-              </button>
-          </div>
+        <!-- Feed Button -->
+        <div class="mt-6 w-full relative z-20">
+          <button
+            type="button"
+            @click="handleFeed"
+            :disabled="!jsonText || isEating || isFinished"
+            :class="[
+              'w-full py-4 rounded-2xl font-black text-lg transition-all flex items-center justify-center gap-2',
+              isEating
+                ? 'bg-brand-400 text-white cursor-wait scale-95 shadow-lg shadow-brand-500/25'
+                : !jsonText || isFinished
+                  ? hasPhotoBg
+                    ? 'bg-white/[0.12] text-white/45 border border-white/15 cursor-not-allowed'
+                    : 'bg-slate-200/70 text-slate-400 border border-slate-300/40 cursor-not-allowed'
+                  : 'bg-brand-500 hover:bg-brand-400 text-white shadow-lg shadow-brand-500/30 ring-1 ring-inset ring-white/25 hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]'
+            ]"
+          >
+            {{ isEating ? t('import.eating') : t('import.btnText') }}
+          </button>
+        </div>
 
-          <!-- Error Bubble -->
-          <div v-if="error" class="absolute -right-16 top-1/3 bg-red-100 text-red-600 p-3 rounded-xl rounded-bl-none shadow-lg border border-red-200 text-xs font-bold max-w-[120px] animate-fade-in z-50">
-              <AlertCircle :size="16" class="inline mr-1 mb-0.5"/>
-              {{ error }}
-          </div>
-       </div>
+        <!-- Error Bubble -->
+        <LiquidGlass
+          v-if="error"
+          :radius="18"
+          :bezel="12"
+          :blur="0.5"
+          :specular-opacity="0.75"
+          :specular-saturation="5"
+          :tint="hasPhotoBg ? 'rgba(225, 29, 72, 0.38)' : 'rgba(255, 241, 242, 0.88)'"
+          :class="[
+            'lg-keep-tint absolute right-2 sm:-right-8 top-14 sm:top-1/3 p-3.5 text-xs font-bold max-w-[200px] animate-fade-in z-50 border flex items-start gap-2',
+            hasPhotoBg
+              ? 'text-rose-100 border-rose-300/45'
+              : 'text-rose-700 border-rose-300/75'
+          ]"
+        >
+          <AlertCircle :size="16" class="shrink-0 mt-0.5" />
+          <span>{{ error }}</span>
+        </LiquidGlass>
+      </LiquidGlass>
 
-       <!-- File Upload Button -->
-       <div class="absolute -bottom-12 flex justify-center w-full">
-          <label class="cursor-pointer flex items-center gap-2 text-slate-500 hover:text-brand-600 font-bold text-sm bg-white/30 px-4 py-2 rounded-full border border-white/40 shadow-sm transition-all hover:bg-white/60">
-              <Upload :size="16" />
-              <span>{{ t('import.btnFile') }}</span>
-              <input 
-                  type="file" 
-                  accept=".json" 
-                  class="hidden" 
-                  @change="handleFileUpload" 
-              />
-          </label>
-       </div>
+      <!-- File Upload Button -->
+      <div class="absolute -bottom-14 flex justify-center w-full">
+        <LiquidGlass
+          tag="label"
+          radius="pill"
+          :thickness="56"
+          :bezel="14"
+          :blur="0.45"
+          :specular-opacity="0.72"
+          :specular-saturation="5"
+          :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.38)' : 'rgba(255, 255, 255, 0.62)'"
+          :class="[
+            'lg-keep-tint flex items-center gap-2 font-bold text-sm px-5 py-2.5 transition-all',
+            hasPhotoBg
+              ? 'text-white/90 hover:text-white'
+              : 'text-slate-700 hover:text-brand-600',
+            isEating || isFinished ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:-translate-y-0.5 active:scale-95'
+          ]"
+        >
+          <Upload :size="16" />
+          <span>{{ t('import.btnFile') }}</span>
+          <input
+            type="file"
+            accept=".json"
+            class="hidden"
+            :disabled="isEating || isFinished"
+            @change="handleFileUpload"
+          />
+        </LiquidGlass>
+      </div>
 
     </div>
   </div>
@@ -151,7 +286,14 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { Upload, AlertCircle, Sparkles } from 'lucide-vue-next'
 import type { QuestionBank } from '../types/types'
+import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'
+import { useAppearance } from '../composables/useAppearance'
+import {
+  parseQuestionBankInput,
+  InvalidBankFormatError,
+  type ParsedBankPayload
+} from '@/utils/questionParser'
 
 // 兼容的UUID生成函数
 const generateUUID = (): string => {
@@ -159,7 +301,7 @@ const generateUUID = (): string => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     try {
       return crypto.randomUUID()
-    } catch (e) {
+    } catch {
       // 如果出错，使用fallback方法
     }
   }
@@ -172,17 +314,15 @@ const generateUUID = (): string => {
   })
 }
 
-interface Props {}
-
 const emit = defineEmits<{
   import: [bank: QuestionBank]
 }>()
 
 const { t } = useLanguage()
+const { hasPhotoBg } = useAppearance()
 
 // Refs
 const containerRef = ref<HTMLDivElement>()
-const monsterBodyRef = ref<HTMLDivElement>()
 
 // State
 const jsonText = ref('')
@@ -191,7 +331,38 @@ const error = ref<string | null>(null)
 const isEating = ref(false)
 const isFinished = ref(false)
 const isDragOver = ref(false)
+const isShaking = ref(false)
 const pupilPos = ref({ x: 0, y: 0 })
+
+// Timers (cleaned up on unmount)
+let chewTimer: ReturnType<typeof setTimeout> | null = null
+let swallowTimer: ReturnType<typeof setTimeout> | null = null
+let shakeTimer: ReturnType<typeof setTimeout> | null = null
+let resetTimer: ReturnType<typeof setTimeout> | null = null
+let shakeRafId: number | null = null
+
+const clearAllTimers = () => {
+  if (chewTimer !== null) {
+    clearTimeout(chewTimer)
+    chewTimer = null
+  }
+  if (swallowTimer !== null) {
+    clearTimeout(swallowTimer)
+    swallowTimer = null
+  }
+  if (shakeTimer !== null) {
+    clearTimeout(shakeTimer)
+    shakeTimer = null
+  }
+  if (resetTimer !== null) {
+    clearTimeout(resetTimer)
+    resetTimer = null
+  }
+  if (shakeRafId !== null) {
+    cancelAnimationFrame(shakeRafId)
+    shakeRafId = null
+  }
+}
 
 // Eye tracking logic
 const handleMouseMove = (e: MouseEvent) => {
@@ -215,60 +386,86 @@ const handleMouseMove = (e: MouseEvent) => {
   }
 }
 
-const processData = (data: any, fileName?: string) => {
-  if (!data.items || !Array.isArray(data.items)) {
-    throw new Error(t('import.errorJson'))
+const resolveBankName = (parsed: ParsedBankPayload, fileName?: string): string => {
+  const userInput = bankName.value.trim()
+  if (userInput) return userInput
+
+  if (parsed.suggestedName) return parsed.suggestedName
+
+  if (fileName) {
+    const baseName = fileName.replace(/\.json$/i, '').trim()
+    if (baseName) return baseName
   }
-  
-  let finalName = bankName.value.trim()
-  if (!finalName) {
-    if (fileName) {
-        finalName = fileName.replace(/\.json$/i, '')
-    } else if (data.source) {
-        try {
-           const url = new URL(data.source)
-           finalName = `Quiz from ${url.hostname}`
-        } catch(e) {
-           finalName = "Imported Quiz Bank"
-        }
-    } else {
-       finalName = `Bank ${new Date().toLocaleDateString()}`
+
+  if (parsed.source) {
+    try {
+      const url = new URL(parsed.source)
+      if (url.hostname) return url.hostname
+    } catch {
+      // Ignore invalid URL and fall back to default name
     }
   }
 
+  return `${t('import.defaultBankName')} ${new Date().toLocaleDateString()}`
+}
+
+const processData = (parsed: ParsedBankPayload, fileName?: string) => {
+  const finalName = resolveBankName(parsed, fileName)
+
+  clearAllTimers()
+
   // Start eating animation
+  isShaking.value = false
   isEating.value = true
   error.value = null
 
   // After animation, trigger import
-  setTimeout(() => {
-      isEating.value = false
-      isFinished.value = true
-      setTimeout(() => {
-           const newBank: QuestionBank = {
-              id: generateUUID(),
-              name: finalName,
-              createdAt: Date.now(),
-              questions: data.items,
-          }
-          emit('import', newBank)
-      }, 800) // Wait for swallow animation
+  chewTimer = setTimeout(() => {
+    chewTimer = null
+    isEating.value = false
+    isFinished.value = true
+    swallowTimer = setTimeout(() => {
+      swallowTimer = null
+      const newBank: QuestionBank = {
+        id: generateUUID(),
+        name: finalName,
+        createdAt: Date.now(),
+        questions: parsed.items,
+      }
+      emit('import', newBank)
+      // If parent aborted navigation (e.g. storage full), restore monster state after a short delay
+      resetTimer = setTimeout(() => {
+        resetTimer = null
+        isFinished.value = false
+      }, 500)
+    }, 800) // Wait for swallow animation
   }, 2000) // Chewing duration
 }
 
-const handleFeed = () => {
-  if (!jsonText.value.trim()) return
+const parseAndFeed = (rawText: string, fileName?: string) => {
+  if (isEating.value || isFinished.value) return
   error.value = null
   try {
-    const data = JSON.parse(jsonText.value)
-    processData(data)
+    const parsed = parseQuestionBankInput(rawText)
+    processData(parsed, fileName)
   } catch (err) {
-    error.value = t('import.errorParse')
+    if (err instanceof InvalidBankFormatError) {
+      error.value = t('import.errorJson')
+    } else {
+      error.value = t('import.errorParse')
+    }
     shakeMonster()
   }
 }
 
+const handleFeed = () => {
+  if (isEating.value || isFinished.value) return
+  if (!jsonText.value.trim()) return
+  parseAndFeed(jsonText.value)
+}
+
 const handleDragOver = () => {
+  if (isEating.value || isFinished.value) return
   isDragOver.value = true
 }
 
@@ -278,6 +475,7 @@ const handleDragLeave = () => {
 
 const handleDrop = (e: DragEvent) => {
   isDragOver.value = false
+  if (isEating.value || isFinished.value) return
   
   const file = e.dataTransfer?.files?.[0]
   if (file) handleFile(file)
@@ -285,37 +483,52 @@ const handleDrop = (e: DragEvent) => {
 
 const handleFileUpload = (e: Event) => {
   const target = e.target as HTMLInputElement
+  if (isEating.value || isFinished.value) {
+    target.value = ''
+    return
+  }
   const file = target.files?.[0]
   if (file) handleFile(file)
   target.value = ''
 }
 
 const handleFile = (file: File) => {
-    error.value = null
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      try {
-        const text = event.target?.result as string
-        // Fill the mouth with text first for visual feedback
-        jsonText.value = text
-        // Then eat it automatically
-        const data = JSON.parse(text)
-        processData(data, file.name)
-      } catch (err) {
-        error.value = t('import.errorParse')
-        shakeMonster()
-      }
-    }
-    reader.readAsText(file)
+  if (isEating.value || isFinished.value) return
+  error.value = null
+  const reader = new FileReader()
+  reader.onload = (event) => {
+    if (isEating.value || isFinished.value) return
+    const text = typeof event.target?.result === 'string' ? event.target.result : ''
+    // Fill the mouth with text first for visual feedback
+    jsonText.value = text
+    // Then eat it automatically
+    parseAndFeed(text, file.name)
+  }
+  reader.onerror = () => {
+    error.value = t('import.errorRead')
+    shakeMonster()
+  }
+  reader.readAsText(file)
 }
 
 const shakeMonster = () => {
-  const monster = monsterBodyRef.value
-  if (monster) {
-      monster.classList.remove('animate-shake')
-      void monster.offsetWidth // trigger reflow
-      monster.classList.add('animate-shake')
+  if (shakeTimer !== null) {
+    clearTimeout(shakeTimer)
+    shakeTimer = null
   }
+  if (shakeRafId !== null) {
+    cancelAnimationFrame(shakeRafId)
+    shakeRafId = null
+  }
+  isShaking.value = false
+  shakeRafId = requestAnimationFrame(() => {
+    shakeRafId = null
+    isShaking.value = true
+    shakeTimer = setTimeout(() => {
+      isShaking.value = false
+      shakeTimer = null
+    }, 550)
+  })
 }
 
 onMounted(() => {
@@ -324,5 +537,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('mousemove', handleMouseMove)
+  clearAllTimers()
 })
 </script>

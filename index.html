@@ -10,14 +10,14 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#F4F1EC" />
+    <meta name="theme-color" content="#F5F7FB" />
     
     <!-- Apply the saved theme colours before first paint (no flash of the default theme).
          Values are computed by src/utils/theme.ts and stored with the choice. -->
     <script>
       (function () {
         try {
-          var t = JSON.parse(localStorage.getItem('goodreview-theme') || 'null');
+          var t = JSON.parse(localStorage.getItem('goodreview-theme-v2') || 'null');
           if (!t || !t.vars) return;
           var st = document.documentElement.style;
           for (var k in t.vars) {
@@ -77,8 +77,7 @@
   }
   body {
     -webkit-tap-highlight-color: transparent;
-    /* Richer background for glass effect */
-    background: #F4F1EC; 
+    background: #F5F7FB;
   }
   
   /* Glass effects are now defined in src/styles/style.css */

@@ -1,4 +1,4 @@
-const USERSCRIPT = `// ==UserScript==
+// ==UserScript==
 // @name         Chaoxing Work Scraper (Clean Numbering)
 // @namespace    cx-work-scraper
 // @version      1.8.0
@@ -240,6 +240,7 @@ const USERSCRIPT = `// ==UserScript==
     document.body.appendChild(a);
     a.click();
     a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const ensureUI = () => {
@@ -256,7 +257,7 @@ const USERSCRIPT = `// ==UserScript==
       if (act === "copy") {
           const json = JSON.stringify({ source: location.href, ts: Date.now(), items: data }, null, 2);
           if (typeof GM_setClipboard === "function") GM_setClipboard(json);
-          else navigator.clipboard && navigator.clipboard.writeText(json);
+          else if (navigator.clipboard) navigator.clipboard.writeText(json).catch(() => {});
           alert(`已复制 ${data.length} 道题目`);
       }
       else if (act === "json") { const json = JSON.stringify({ source: location.href, ts: Date.now(), items: data }, null, 2); download(`chaoxing_work_${Date.now()}.json`, json, "application/json"); }
@@ -267,6 +268,4 @@ const USERSCRIPT = `// ==UserScript==
 
   const ready = () => { if (document.body) { ensureUI(); } else { setTimeout(ready, 500); } };
   ready();
-})();`;
-
-export default USERSCRIPT;
+})();

@@ -7,13 +7,19 @@ import ImportView from '@/views/ImportView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import QuizView from '@/views/QuizView.vue'
 
+declare module 'vue-router' {
+  interface RouteMeta {
+    titleKey?: string
+  }
+}
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'Home',
     component: HomeView,
     meta: {
-      title: 'Good—Review'
+      titleKey: 'router.home'
     }
   },
   {
@@ -21,7 +27,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Import',
     component: ImportView,
     meta: {
-      title: '导入题库'
+      titleKey: 'router.import'
     }
   },
   {
@@ -29,7 +35,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Dashboard',
     component: DashboardView,
     meta: {
-      title: '题库管理'
+      titleKey: 'router.dashboard'
     }
   },
   {
@@ -37,7 +43,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Quiz',
     component: QuizView,
     meta: {
-      title: '开始答题'
+      titleKey: 'router.quiz'
     },
     props: true
   },
@@ -46,7 +52,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Exam',
     component: QuizView,
     meta: {
-      title: '模拟考试'
+      titleKey: 'router.exam'
     },
     props: route => ({ ...route.params, isExamMode: true })
   },
@@ -60,22 +66,14 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
   history: createWebHistory('/Good-Review-VueVersion/'),
   routes,
-  scrollBehavior(to, from, savedPosition) {
-    // 路由切换时滚动到顶部
+  scrollBehavior(_to, _from, savedPosition) {
+    // 路由切换时滚动到顶部（内部滚动容器由 App.vue 监听 route.fullPath 协同重置）
     if (savedPosition) {
       return savedPosition
     } else {
       return { top: 0 }
     }
   }
-})
-
-// 路由守卫 - 设置页面标题
-router.beforeEach((to, from, next) => {
-  if (to.meta.title) {
-    document.title = `${to.meta.title} - Good Review`
-  }
-  next()
 })
 
 export default router

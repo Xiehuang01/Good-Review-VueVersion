@@ -1,71 +1,147 @@
 <template>
+  <!-- Empty Bank Guard -->
+  <div v-if="questions.length === 0" class="max-w-2xl mx-auto min-h-[calc(100vh-140px)] flex flex-col items-center justify-center animate-fade-in p-4">
+    <LiquidGlass
+      :radius="40"
+      :thickness="78"
+      :bezel="28"
+      :blur="0.55"
+      :specular-opacity="0.76"
+      :specular-saturation="5.5"
+      :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.45)'"
+      class="w-full p-8 sm:p-12 text-center"
+    >
+      <div
+        :class="[
+          'mx-auto w-20 h-20 rounded-full bg-brand-500/90 text-white flex items-center justify-center mb-6 shadow-xl ring-4',
+          hasPhotoBg ? 'ring-white/20' : 'ring-white/70'
+        ]"
+      >
+        <LayoutDashboard :size="36" />
+      </div>
+      <h2 :class="['text-2xl sm:text-3xl font-black tracking-tight mb-3', hasPhotoBg ? 'text-white' : 'text-slate-800']">
+        {{ t('quiz.emptyBankTitle') }}
+      </h2>
+      <p :class="['font-medium mb-8 text-base sm:text-lg leading-relaxed', hasPhotoBg ? 'text-white/80' : 'text-slate-600']">
+        {{ t('quiz.emptyBankDesc') }}
+      </p>
+      <button
+        @click="emit('exit')"
+        class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-brand-500 hover:bg-brand-400 text-white rounded-2xl font-bold text-lg shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+      >
+        <ArrowLeft :size="20" :stroke-width="2.5" />
+        <span>{{ t('quiz.backToBanks') }}</span>
+      </button>
+    </LiquidGlass>
+  </div>
+
   <!-- Results Screen -->
-  <div v-if="isFinished" class="max-w-2xl mx-auto min-h-[calc(100vh-140px)] flex flex-col items-center justify-center animate-fade-in p-4">
+  <div v-else-if="isFinished" class="max-w-2xl mx-auto min-h-[calc(100vh-140px)] flex flex-col items-center justify-center animate-fade-in p-4">
     <div v-if="isPerfect" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-       <div 
-         v-for="i in 20"
-         :key="i" 
+       <div
+         v-for="item in confettiItems"
+         :key="item.id"
          class="absolute animate-confetti text-4xl"
          :style="{
-           left: `${Math.random() * 100}%`,
-           animationDelay: `${Math.random() * 2}s`,
-           animationDuration: `${2 + Math.random() * 3}s`
+           left: item.left,
+           animationDelay: item.delay,
+           animationDuration: item.duration
          }"
        >
-         {{ ['🎉', '⭐', '✨', '🏆', '💯'][Math.floor(Math.random() * 5)] }}
+         {{ item.emoji }}
        </div>
     </div>
 
-    <LiquidGlass :radius="48" :bezel="30" tint="rgba(255, 255, 255, 0.36)" class="relative z-10 w-full p-8 sm:p-12 text-center">
-       
+    <LiquidGlass
+      :radius="44"
+      :thickness="78"
+      :bezel="28"
+      :blur="0.55"
+      :specular-opacity="0.76"
+      :specular-saturation="5.5"
+      :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.45)'"
+      class="relative z-10 w-full p-8 sm:p-12 text-center"
+    >
+
        <div :class="[
-         'mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-6 shadow-xl border-4 border-white/50 backdrop-blur-md',
-         isPerfect ? 'bg-gradient-to-br from-ember-300 to-ember-500 text-white' : 'bg-brand-600 text-white'
+         'mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-6 shadow-xl ring-4 backdrop-blur-md',
+         hasPhotoBg ? 'ring-white/20' : 'ring-white/75',
+         isPerfect ? 'bg-gradient-to-br from-accent-400 to-accent-500 text-white' : 'bg-brand-500 text-white'
        ]">
-          <Trophy v-if="isPerfect" :size="48" class="animate-bounce" />
+          <Trophy v-if="isPerfect" :size="46" class="animate-bounce" />
           <LayoutDashboard v-else :size="40" />
        </div>
 
-       <h2 class="text-3xl sm:text-4xl font-black text-slate-800 mb-2">
-         {{ isPerfect ? t('quiz.results.perfectTitle') : t('quiz.results.title') }}
+       <h2 :class="['text-3xl sm:text-4xl font-black tracking-tight mb-2', hasPhotoBg ? 'text-white' : 'text-slate-800']">
+         {{ resultsTitle }}
        </h2>
-       <p class="text-slate-600 font-medium mb-10 text-lg">
-         {{ isPerfect ? t('quiz.results.msgPerfect') : t('quiz.results.msgKeepGoing') }}
+       <p :class="['font-medium mb-10 text-base sm:text-lg', hasPhotoBg ? 'text-white/80' : 'text-slate-600']">
+         {{ resultsMessage }}
        </p>
 
-       <div class="grid grid-cols-2 gap-4 mb-10">
-          <div class="p-6 rounded-3xl bg-sage-100/40 border border-sage-200/50 flex flex-col items-center justify-center group hover:scale-105 transition-transform backdrop-blur-sm">
-             <div class="text-5xl font-black text-sage-500 mb-2 group-hover:scale-110 transition-transform drop-shadow-sm">{{ results.correct }}</div>
-             <div class="text-sm font-bold text-sage-700 uppercase tracking-wide flex items-center gap-1">
-               <CheckCircle :size="16" /> {{ t('quiz.results.statsCorrect') }}
+       <div :class="['grid gap-4 mb-10', results.unanswered > 0 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2']">
+          <div
+            :class="[
+              'p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              hasPhotoBg ? 'bg-sage-500/20 border-sage-400/35' : 'bg-sage-50/85 border-sage-200/80'
+            ]"
+          >
+             <div :class="['text-5xl font-black tabular-nums tracking-tight mb-2 group-hover:scale-105 transition-transform', hasPhotoBg ? 'text-white' : 'text-sage-600']">
+               {{ results.correct }}
+             </div>
+             <div :class="['text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5', hasPhotoBg ? 'text-sage-200' : 'text-sage-700']">
+               <CheckCircle :size="15" /> {{ t('quiz.results.statsCorrect') }}
              </div>
           </div>
-          <div class="p-6 rounded-3xl bg-red-100/40 border border-red-200/50 flex flex-col items-center justify-center group hover:scale-105 transition-transform backdrop-blur-sm">
-             <div class="text-5xl font-black text-red-500 mb-2 group-hover:scale-110 transition-transform drop-shadow-sm">{{ results.wrong }}</div>
-             <div class="text-sm font-bold text-red-700 uppercase tracking-wide flex items-center gap-1">
-               <XCircle :size="16" /> {{ t('quiz.results.statsWrong') }}
+          <div
+            :class="[
+              'p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              hasPhotoBg ? 'bg-red-500/20 border-red-400/35' : 'bg-red-50/85 border-red-200/80'
+            ]"
+          >
+             <div :class="['text-5xl font-black tabular-nums tracking-tight mb-2 group-hover:scale-105 transition-transform', hasPhotoBg ? 'text-white' : 'text-red-600']">
+               {{ results.wrong }}
+             </div>
+             <div :class="['text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5', hasPhotoBg ? 'text-red-200' : 'text-red-700']">
+               <XCircle :size="15" /> {{ t('quiz.results.statsWrong') }}
+             </div>
+          </div>
+          <div
+            v-if="results.unanswered > 0"
+            :class="[
+              'p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              hasPhotoBg ? 'bg-white/[0.12] border-white/20' : 'bg-slate-100/75 border-slate-200/80'
+            ]"
+          >
+             <div :class="['text-5xl font-black tabular-nums tracking-tight mb-2 group-hover:scale-105 transition-transform', hasPhotoBg ? 'text-white' : 'text-slate-700']">
+               {{ results.unanswered }}
+             </div>
+             <div :class="['text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5', hasPhotoBg ? 'text-white/80' : 'text-slate-600']">
+               <HelpCircle :size="15" /> {{ t('quiz.results.statsUnanswered') }}
              </div>
           </div>
        </div>
 
-       <div class="space-y-4">
-         <button 
-           v-if="!isPerfect"
+       <div class="space-y-3.5">
+         <button
+           v-if="results.wrong > 0"
            @click="handleRetryMistakes"
-           class="w-full flex items-center justify-center space-x-2 bg-brand-600 hover:bg-brand-700 text-white px-6 py-4 rounded-2xl font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 active:translate-y-0"
+           class="w-full flex items-center justify-center gap-2.5 bg-brand-500 hover:bg-brand-400 text-white px-6 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
          >
-           <RotateCcw :size="22" :stroke-width="2.5" />
+           <RotateCcw :size="20" :stroke-width="2.5" />
            <span>{{ t('quiz.results.btnRetry') }}</span>
          </button>
-         
-         <button 
+
+         <button
            @click="emit('exit')"
            :class="[
-             'w-full flex items-center justify-center space-x-2 px-6 py-4 rounded-2xl font-bold text-lg transition-all',
-             isPerfect ? 'bg-slate-800 text-white hover:bg-slate-900 shadow-lg' : 'glass-button text-slate-700'
+             'w-full flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl font-bold text-lg transition-all active:scale-[0.98]',
+             isPerfect
+               ? (hasPhotoBg ? 'bg-white/90 hover:bg-white text-slate-900 shadow-lg' : 'bg-slate-900 hover:bg-slate-800 text-white shadow-lg')
+               : 'glass-button text-slate-700'
            ]"
          >
-           <ArrowLeft :size="22" :stroke-width="2.5" />
+           <ArrowLeft :size="20" :stroke-width="2.5" />
            <span>{{ t('quiz.results.btnDashboard') }}</span>
          </button>
        </div>
@@ -73,40 +149,94 @@
   </div>
 
   <!-- Quiz Question -->
-  <div v-else class="max-w-4xl mx-auto min-h-[calc(100vh-140px)] flex flex-col animate-fade-in pb-8">
+  <div v-else-if="question" class="max-w-4xl mx-auto min-h-[calc(100vh-140px)] flex flex-col animate-fade-in pb-8">
     <!-- Header -->
-    <div class="flex items-center justify-between mb-6">
-      <button 
+    <div class="flex items-center justify-between mb-5">
+      <LiquidGlass
+        tag="button"
+        type="button"
+        radius="pill"
+        :thickness="60"
+        :bezel="16"
+        :blur="0.45"
+        :specular-opacity="0.75"
+        :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.28)' : 'rgba(255, 255, 255, 0.55)'"
+        :class="[
+          'lg-keep-tint group inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
+          hasPhotoBg ? 'text-white/95 hover:text-white' : 'text-slate-700 hover:text-brand-700'
+        ]"
         @click="emit('exit')"
-        class="group text-slate-600 hover:text-brand-700 flex items-center space-x-1 font-bold transition-colors px-4 py-2 rounded-xl hover:bg-white/30 glass-button border-0"
       >
-        <ArrowLeft :size="20" class="group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft :size="18" :stroke-width="2.5" class="group-hover:-translate-x-0.5 transition-transform" />
         <span>{{ t('quiz.exit') }}</span>
-      </button>
-      <div class="text-sm font-bold text-brand-700 glass-button px-5 py-2 rounded-full">
-        {{ currentIdx + 1 }} <span class="text-slate-400 mx-1">/</span> {{ total }}
-      </div>
+      </LiquidGlass>
+
+      <LiquidGlass
+        radius="pill"
+        :thickness="60"
+        :bezel="16"
+        :blur="0.45"
+        :specular-opacity="0.75"
+        :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.28)' : 'rgba(255, 255, 255, 0.55)'"
+        :class="[
+          'lg-keep-tint inline-flex items-center px-5 py-2 text-sm font-bold tabular-nums',
+          hasPhotoBg ? 'text-white' : 'text-brand-700'
+        ]"
+      >
+        <span>{{ currentIdx + 1 }}</span>
+        <span :class="['mx-1.5 font-medium', hasPhotoBg ? 'text-white/50' : 'text-slate-400']">/</span>
+        <span :class="hasPhotoBg ? 'text-white/80' : 'text-slate-600'">{{ total }}</span>
+      </LiquidGlass>
     </div>
 
     <!-- Progress Bar -->
-    <div class="w-full bg-slate-200/30 h-3 rounded-full mb-8 overflow-hidden backdrop-blur-sm border border-white/20">
-      <div 
-        class="bg-brand-500 h-full transition-all duration-500 ease-out shadow-[0_0_15px_rgb(var(--brand-500)/0.45)]"
-        :style="{ width: `${((currentIdx + 1) / total) * 100}%` }"
+    <div
+      :class="[
+        'w-full h-2 rounded-full mb-7 overflow-hidden backdrop-blur-sm border',
+        hasPhotoBg ? 'bg-white/20 border-white/15' : 'bg-slate-200/70 border-white/60'
+      ]"
+    >
+      <div
+        :class="[
+          'h-full rounded-full transition-all duration-500 ease-out',
+          hasPhotoBg ? 'bg-brand-400' : 'bg-brand-500'
+        ]"
+        :style="{ width: `${total > 0 ? ((currentIdx + 1) / total) * 100 : 0}%` }"
       />
     </div>
 
     <!-- Question Card -->
-    <LiquidGlass :radius="40" :bezel="28" tint="rgba(255, 255, 255, 0.4)" class="p-6 md:p-10 flex-1 flex flex-col relative overflow-hidden">
-      
+    <LiquidGlass
+      :radius="40"
+      :thickness="78"
+      :bezel="28"
+      :blur="0.85"
+      :specular-opacity="0.76"
+      :specular-saturation="5.5"
+      :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.45)'"
+      class="p-6 md:p-10 flex-1 flex flex-col relative overflow-hidden"
+    >
+
       <div class="mb-8 relative z-10">
-        <div class="flex items-start justify-between gap-4 mb-4">
-          <span class="inline-block bg-white/50 text-brand-700 text-xs font-extrabold px-3 py-1 rounded-lg uppercase tracking-wider border border-white/50 shadow-sm backdrop-blur-md">
-            {{ isJudgment ? "判断" : question.type }}
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <span
+            :class="[
+              'inline-flex items-center text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider border backdrop-blur-md',
+              hasPhotoBg
+                ? 'bg-brand-500/25 text-brand-100 border-brand-300/30'
+                : 'bg-brand-50/90 text-brand-700 border-brand-200/70'
+            ]"
+          >
+            {{ isJudgment ? t('quiz.judgmentLabel') : question.type }}
           </span>
           <button
             @click="copyQuestion"
-            class="flex items-center gap-2 px-3 py-1.5 bg-white/50 hover:bg-white/70 text-slate-600 hover:text-slate-800 rounded-lg text-xs font-medium border border-white/50 shadow-sm backdrop-blur-md transition-all"
+            :class="[
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm backdrop-blur-md transition-all active:scale-95',
+              hasPhotoBg
+                ? 'bg-white/[0.12] hover:bg-white/20 text-white/90 hover:text-white border-white/20'
+                : 'bg-white/70 hover:bg-white/95 text-slate-600 hover:text-slate-900 border-slate-200/70'
+            ]"
             :title="copyButtonText"
           >
             <Copy :size="14" />
@@ -115,209 +245,451 @@
         </div>
         <component :is="renderTitle(question.title)" />
         <div v-if="question.images && question.images.length > 0" class="mt-6 flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-brand-200">
-          <img 
-            v-for="(img, i) in question.images" 
-            :key="i" 
-            :src="getImageUrl(img)" 
-            alt="Question attachment" 
-            class="max-h-64 rounded-2xl border-4 border-white/50 shadow-lg hover:scale-105 transition-transform cursor-pointer" 
+          <img
+            v-for="(img, i) in question.images"
+            :key="i"
+            :src="getImageUrl(img)"
+            alt="Question attachment"
+            :class="[
+              'max-h-64 rounded-2xl border-2 shadow-lg hover:scale-[1.03] transition-transform cursor-pointer',
+              hasPhotoBg ? 'border-white/25' : 'border-white/80'
+            ]"
             @click="openImageModal(getImageUrl(img))"
           />
         </div>
       </div>
 
-      <!-- Options Area -->
-      <div class="space-y-4 mb-8 relative z-10">
-        <!-- Text Input -->
-        <div v-if="isText" class="space-y-4">
-          <!-- 检测题目中的空格数量，为每个空格创建输入框 -->
-          <div v-if="getBlankCount(question.title) > 1" class="space-y-3">
-            <div class="text-sm font-medium text-slate-600 mb-3 flex items-center justify-between">
-              <span>请依次填入 {{ getBlankCount(question.title) }} 个答案：</span>
-              <span class="text-xs text-slate-400 flex items-center gap-1">
+      <!-- Options / Input Area -->
+      <div class="space-y-3.5 mb-8 relative z-10">
+        <!-- Short Answer Input (Self-Evaluated, Separate from Fill-in-the-Blank) -->
+        <div v-if="isShortAnswer" class="space-y-4">
+          <textarea
+            ref="textareaRef"
+            :class="[
+              'w-full p-5 sm:p-6 rounded-3xl border-2 outline-none focus:ring-0 backdrop-blur-md transition-all min-h-[160px] text-lg font-medium',
+              revealed[currentIdx]
+                ? selfEvaluations[currentIdx] === 'correct'
+                  ? (hasPhotoBg ? 'border-sage-400/80 bg-sage-500/[0.22] text-white' : 'border-sage-400 bg-sage-50/80 text-sage-900')
+                  : selfEvaluations[currentIdx] === 'wrong'
+                    ? (hasPhotoBg ? 'border-red-400/80 bg-red-500/[0.22] text-white' : 'border-red-400 bg-red-50/80 text-red-900')
+                    : (hasPhotoBg ? 'border-brand-400/60 bg-slate-950/30 text-white' : 'border-brand-300 bg-white/75 text-slate-800')
+                : (hasPhotoBg
+                    ? 'border-white/20 bg-slate-950/30 focus:bg-slate-950/45 focus:border-brand-400/75 text-white placeholder:text-white/50'
+                    : 'border-slate-200/80 bg-white/65 focus:bg-white/90 focus:border-brand-400 text-slate-800 placeholder:text-slate-400')
+            ]"
+            :placeholder="t('quiz.shortAnswerPlaceholder')"
+            :value="userAnswers[currentIdx]?.[0] || ''"
+            @input="handleShortAnswerChange"
+            :disabled="revealed[currentIdx]"
+          />
+
+          <button
+            v-if="!revealed[currentIdx]"
+            @click="revealShortAnswer"
+            class="w-full sm:w-auto px-7 py-3.5 bg-brand-500 hover:bg-brand-400 text-white rounded-2xl font-bold shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ml-auto"
+          >
+            <Eye :size="20" />
+            <span>{{ t('quiz.revealReference') }}</span>
+          </button>
+        </div>
+
+        <!-- Fill-in-the-Blank Input -->
+        <div v-else-if="isFillBlank" class="space-y-4">
+          <div v-if="currentBlankCount > 1" class="space-y-3">
+            <div :class="['text-sm font-medium mb-3 flex items-center justify-between', hasPhotoBg ? 'text-white/80' : 'text-slate-600']">
+              <span>{{ t('quiz.blankPromptPrefix') }} {{ currentBlankCount }} {{ t('quiz.blankPromptSuffix') }}</span>
+              <span :class="['text-xs flex items-center gap-1', hasPhotoBg ? 'text-white/60' : 'text-slate-400']">
                 <span>↑↓</span>
-                <span>切换输入框</span>
+                <span>{{ t('quiz.blankNavHint') }}</span>
               </span>
             </div>
-            <div 
-              v-for="(blank, index) in getBlankCount(question.title)" 
+            <div
+              v-for="(_, index) in currentBlankCount"
               :key="index"
               class="flex items-center gap-3"
             >
-              <span class="text-sm font-bold text-slate-500 w-8">{{ index + 1 }}.</span>
-              <input 
-                :ref="(el) => { if (el) blankInputRefs[index] = el as HTMLInputElement }"
+              <span :class="['text-sm font-bold w-8 tabular-nums', hasPhotoBg ? 'text-white/75' : 'text-slate-500']">{{ index + 1 }}.</span>
+              <input
+                :ref="(el) => setBlankInputRef(index, el)"
                 :class="[
-                  'flex-1 p-4 glass-input rounded-2xl outline-none focus:ring-0 transition-all text-lg font-medium placeholder:text-slate-400',
-                  revealed[currentIdx] 
-                   ? isBlankCorrect(index) 
-                       ? 'border-sage-300 bg-sage-50/50 text-sage-900' 
-                       : 'border-red-300 bg-red-50/50 text-red-900'
-                   : 'focus:bg-white/60 text-slate-800'
+                  'flex-1 p-4 rounded-2xl border-2 outline-none focus:ring-0 backdrop-blur-md transition-all text-lg font-medium',
+                  revealed[currentIdx]
+                    ? isBlankCorrect(index)
+                      ? (hasPhotoBg ? 'border-sage-400/80 bg-sage-500/[0.22] text-white' : 'border-sage-400 bg-sage-50/80 text-sage-900')
+                      : (hasPhotoBg ? 'border-red-400/80 bg-red-500/[0.22] text-white' : 'border-red-400 bg-red-50/80 text-red-900')
+                    : (hasPhotoBg
+                        ? 'border-white/20 bg-slate-950/30 focus:bg-slate-950/45 focus:border-brand-400/75 text-white placeholder:text-white/50'
+                        : 'border-slate-200/80 bg-white/65 focus:bg-white/90 focus:border-brand-400 text-slate-800 placeholder:text-slate-400')
                 ]"
-                :placeholder="`第 ${index + 1} 个答案`"
+                :placeholder="`${t('quiz.blankPlaceholderPrefix')} ${index + 1}`"
                 :value="userAnswers[currentIdx]?.[index] || ''"
                 @input="handleBlankChange(index, $event)"
                 @keydown="handleBlankKeyDown(index, $event)"
-                :disabled="revealed[currentIdx]"
+                :disabled="isCurrentLocked"
               />
             </div>
           </div>
-          
-          <!-- 单个填空的情况，保持原有的大文本框 -->
-          <textarea 
+
+          <textarea
             v-else
             ref="textareaRef"
             :class="[
-              'w-full p-6 glass-input rounded-3xl outline-none focus:ring-0 transition-all min-h-[160px] text-lg font-medium placeholder:text-slate-400',
-              revealed[currentIdx] 
-               ? isCurrentCorrect 
-                   ? 'border-sage-300 bg-sage-50/50 text-sage-900' 
-                   : 'border-red-300 bg-red-50/50 text-red-900'
-               : 'focus:bg-white/60 text-slate-800'
+              'w-full p-5 sm:p-6 rounded-3xl border-2 outline-none focus:ring-0 backdrop-blur-md transition-all min-h-[160px] text-lg font-medium',
+              revealed[currentIdx]
+                ? isCurrentCorrect
+                  ? (hasPhotoBg ? 'border-sage-400/80 bg-sage-500/[0.22] text-white' : 'border-sage-400 bg-sage-50/80 text-sage-900')
+                  : (hasPhotoBg ? 'border-red-400/80 bg-red-500/[0.22] text-white' : 'border-red-400 bg-red-50/80 text-red-900')
+                : (hasPhotoBg
+                    ? 'border-white/20 bg-slate-950/30 focus:bg-slate-950/45 focus:border-brand-400/75 text-white placeholder:text-white/50'
+                    : 'border-slate-200/80 bg-white/65 focus:bg-white/90 focus:border-brand-400 text-slate-800 placeholder:text-slate-400')
             ]"
             :placeholder="t('quiz.typePlaceholder')"
             :value="userAnswers[currentIdx]?.[0] || ''"
             @input="handleTextChange"
             @keydown="handleTextKeyDown"
-            :disabled="revealed[currentIdx]"
+            :disabled="isCurrentLocked"
           />
-          
-          <button 
-            v-if="!revealed[currentIdx]"
-            @click="() => { answeredBeforeReveal[currentIdx] = true; setRevealed(currentIdx, true) }"
+
+          <button
+            v-if="!revealed[currentIdx] && !isCurrentLocked"
+            @click="submitFillBlank"
             :disabled="!hasValidAnswers()"
-            class="w-full sm:w-auto px-8 py-3.5 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300/50 disabled:cursor-not-allowed text-white rounded-2xl font-bold shadow-lg shadow-brand-500/30 transition-all flex items-center justify-center gap-2 ml-auto"
+            class="w-full sm:w-auto px-7 py-3.5 bg-brand-500 hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl font-bold shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ml-auto"
           >
             <CheckSquare :size="20" />
             <span>{{ t('quiz.check') }}</span>
           </button>
         </div>
 
-        <!-- Multiple Choice Options -->
-        <div 
-          v-else
-          v-for="(opt, i) in question.options" 
-          :key="i"
-          @click="handleSelect(opt.text)"
-          :class="getOptionClasses(opt, i)"
-        >
-          <div :class="getMarkerClasses(opt)">
-            <div v-if="(revealed[currentIdx] && question.correctAnswer.includes(opt.text)) || (userAnswers[currentIdx] || []).includes(opt.text)" :class="['w-2.5 h-2.5 bg-white', isMultiSelect ? 'rounded-[2px]' : 'rounded-full']" />
+        <!-- Single / Multi / Judgment Options -->
+        <template v-else>
+          <div
+            v-for="(opt, i) in question.options"
+            :key="`${currentIdx}-${i}`"
+            @click="handleSelect(opt.text)"
+            :class="getOptionClasses(opt)"
+          >
+            <div :class="getMarkerClasses(opt)">
+              <div
+                v-if="(revealed[currentIdx] && isActualCorrectOption(opt)) || isSelectedOption(opt)"
+                :class="['w-2.5 h-2.5 bg-white', isMultiSelect ? 'rounded-[2px]' : 'rounded-full']"
+              />
+            </div>
+            <div :class="getTextClasses(opt)">
+               <span v-if="!isJudgment" class="mr-3 opacity-60 font-black">{{ opt.label }}.</span>
+               {{ getOptionText(opt) }}
+            </div>
           </div>
-          <div :class="getTextClasses(opt)">
-             <span v-if="!isJudgment" class="mr-3 opacity-60 font-black">{{ opt.label }}.</span>
-             {{ getOptionText(opt) }}
+
+          <div v-if="isMultiSelect && !revealed[currentIdx] && !isCurrentLocked" class="pt-2 flex justify-end">
+            <button
+              @click="submitMultiSelect"
+              :disabled="(userAnswers[currentIdx] || []).length === 0"
+              class="w-full sm:w-auto px-7 py-3.5 bg-brand-500 hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl font-bold shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2"
+            >
+              <CheckSquare :size="20" />
+              <span>{{ t('quiz.submitMulti') }}</span>
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <!-- Feedback Area: Short Answer (Reference + Self-Evaluation) -->
+      <div
+        v-if="revealed[currentIdx] && isShortAnswer"
+        :class="[
+          'mt-auto mb-6 p-5 sm:p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md space-y-4',
+          selfEvaluations[currentIdx] === 'correct'
+            ? (hasPhotoBg ? 'bg-sage-500/20 border-sage-400/40 text-white' : 'bg-sage-50/75 border-sage-200/80 text-sage-900')
+            : selfEvaluations[currentIdx] === 'wrong'
+              ? (hasPhotoBg ? 'bg-red-500/20 border-red-400/40 text-white' : 'bg-red-50/75 border-red-200/80 text-red-900')
+              : (hasPhotoBg ? 'bg-white/10 border-white/20 text-white' : 'bg-brand-50/60 border-brand-200/70 text-slate-800')
+        ]"
+      >
+        <div v-if="question.correctAnswer && question.correctAnswer.length > 0" class="w-full">
+          <span class="block mb-2 font-bold opacity-85 text-xs uppercase tracking-wider">
+            {{ t('quiz.referenceAnswer') }}
+          </span>
+          <div
+            :class="[
+              'w-full rounded-2xl border p-4 text-base sm:text-lg font-medium shadow-sm overflow-x-auto',
+              hasPhotoBg
+                ? 'bg-slate-950/[0.38] border-white/[0.18] text-white/95'
+                : 'bg-white/80 border-slate-200/70 text-slate-800'
+            ]"
+          >
+            <div v-for="(ans, idx) in question.correctAnswer" :key="idx" class="mb-2 last:mb-0">
+              <div
+                v-if="isHtml(ans)"
+                :class="[
+                  'font-mono p-2.5 rounded-xl border',
+                  hasPhotoBg ? 'bg-white/10 text-sage-200 border-white/15' : 'bg-sage-50 text-sage-700 border-sage-200'
+                ]"
+              >
+                {{ ans }}
+              </div>
+              <pre v-else class="whitespace-pre-wrap font-sans leading-relaxed">{{ ans }}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="question.explanation" class="w-full">
+          <span class="block mb-2 font-bold opacity-85 text-xs uppercase tracking-wider">
+            {{ t('quiz.explanation') }}
+          </span>
+          <div
+            :class="[
+              'w-full rounded-2xl border p-4 text-sm sm:text-base leading-relaxed whitespace-pre-wrap',
+              hasPhotoBg
+                ? 'bg-slate-950/[0.38] border-white/[0.18] text-white/95'
+                : 'bg-white/80 border-slate-200/70 text-slate-800'
+            ]"
+          >
+            {{ question.explanation }}
+          </div>
+        </div>
+
+        <div
+          :class="[
+            'w-full pt-3 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+            hasPhotoBg ? 'border-white/15' : 'border-slate-200/70'
+          ]"
+        >
+          <span class="text-sm font-bold opacity-90">{{ t('quiz.selfEvalPrompt') }}</span>
+          <div class="flex items-center gap-2.5">
+            <button
+              @click="setSelfEvaluation('correct')"
+              :class="[
+                'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 border active:scale-95',
+                selfEvaluations[currentIdx] === 'correct'
+                  ? 'bg-sage-600 text-white border-sage-500 shadow-md'
+                  : (hasPhotoBg
+                      ? 'bg-white/[0.12] hover:bg-sage-500/30 text-white border-white/20 hover:border-sage-400/50'
+                      : 'bg-white/80 hover:bg-sage-50 text-sage-700 border-sage-300/70')
+              ]"
+            >
+              <CheckCircle :size="17" />
+              <span>{{ t('quiz.selfEvalCorrect') }}</span>
+            </button>
+            <button
+              @click="setSelfEvaluation('wrong')"
+              :class="[
+                'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 border active:scale-95',
+                selfEvaluations[currentIdx] === 'wrong'
+                  ? 'bg-red-600 text-white border-red-500 shadow-md'
+                  : (hasPhotoBg
+                      ? 'bg-white/[0.12] hover:bg-red-500/30 text-white border-white/20 hover:border-red-400/50'
+                      : 'bg-white/80 hover:bg-red-50 text-red-700 border-red-300/70')
+              ]"
+            >
+              <XCircle :size="17" />
+              <span>{{ t('quiz.selfEvalWrong') }}</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Feedback Area -->
-      <div 
-        v-if="revealed[currentIdx]" 
+      <!-- Feedback Area: Standard Auto-Graded Questions -->
+      <div
+        v-else-if="revealed[currentIdx]"
         :class="[
-          'mt-auto mb-6 p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md',
-          isCurrentCorrect ? 'bg-sage-100/40 border-sage-200/50 text-sage-900' : 'bg-red-100/40 border-red-200/50 text-red-900'
+          'mt-auto mb-6 p-5 sm:p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md space-y-4',
+          isCurrentUngradable
+            ? (hasPhotoBg ? 'bg-white/10 border-white/20 text-white' : 'bg-slate-100/70 border-slate-200/80 text-slate-800')
+            : isCurrentCorrect
+              ? (hasPhotoBg ? 'bg-sage-500/20 border-sage-400/40 text-white' : 'bg-sage-50/75 border-sage-200/80 text-sage-900')
+              : (hasPhotoBg ? 'bg-red-500/20 border-red-400/40 text-white' : 'bg-red-50/75 border-red-200/80 text-red-900')
         ]"
       >
-          <div class="flex items-center gap-3 mb-4">
-              <div :class="['p-2.5 rounded-full shrink-0 shadow-sm', isCurrentCorrect ? 'bg-sage-200 text-sage-700' : 'bg-red-200 text-red-700']">
-                <CheckCircle v-if="isCurrentCorrect" :size="28"/>
-                <XCircle v-else :size="28"/>
+          <div v-if="!isCurrentUngradable" class="flex items-center gap-3">
+              <div
+                :class="[
+                  'p-2 rounded-full shrink-0 shadow-sm',
+                  isCurrentCorrect
+                    ? (hasPhotoBg ? 'bg-sage-500/30 text-sage-200 ring-1 ring-sage-400/40' : 'bg-sage-200/80 text-sage-700')
+                    : (hasPhotoBg ? 'bg-red-500/30 text-red-200 ring-1 ring-red-400/40' : 'bg-red-200/80 text-red-700')
+                ]"
+              >
+                <CheckCircle v-if="isCurrentCorrect" :size="24"/>
+                <XCircle v-else :size="24"/>
               </div>
               <div class="font-bold text-xl">
                 {{ isCurrentCorrect ? t('quiz.correct') : t('quiz.incorrect') }}
               </div>
           </div>
-          
-          <div v-if="!isCurrentCorrect" class="w-full">
-              <span class="block mb-2 font-bold opacity-70 text-sm uppercase tracking-wider">{{ t('quiz.correctAnswer') }}</span>
-              <div class="w-full bg-white/50 rounded-2xl border border-white/50 p-4 text-lg font-bold shadow-sm overflow-x-auto">
+
+          <div v-if="!isCurrentCorrect && !isCurrentUngradable" class="w-full">
+              <span class="block mb-2 font-bold opacity-85 text-xs uppercase tracking-wider">{{ t('quiz.correctAnswer') }}</span>
+              <div
+                :class="[
+                  'w-full rounded-2xl border p-4 text-lg font-bold shadow-sm overflow-x-auto',
+                  hasPhotoBg
+                    ? 'bg-slate-950/[0.38] border-white/[0.18] text-white/95'
+                    : 'bg-white/80 border-slate-200/70 text-slate-800'
+                ]"
+              >
                 <div v-for="(ans, idx) in question.correctAnswer" :key="idx" class="mb-2 last:mb-0">
-                    <div v-if="isHtml(ans)" :class="['font-mono bg-sage-50 text-sage-700 p-2 rounded border border-sage-200']">{{ ans }}</div>
-                    <pre v-else class="whitespace-pre-wrap font-mono">{{ ans }}</pre>
+                    <div
+                      v-if="isHtml(ans)"
+                      :class="[
+                        'font-mono p-2.5 rounded-xl border',
+                        hasPhotoBg ? 'bg-white/10 text-sage-200 border-white/15' : 'bg-sage-50 text-sage-700 border-sage-200'
+                      ]"
+                    >
+                      {{ ans }}
+                    </div>
+                    <pre v-else class="whitespace-pre-wrap font-mono">{{ formatAnswerDisplay(ans) }}</pre>
                 </div>
+              </div>
+          </div>
+
+          <div v-if="question.explanation" class="w-full">
+              <span class="block mb-2 font-bold opacity-85 text-xs uppercase tracking-wider">{{ t('quiz.explanation') }}</span>
+              <div
+                :class="[
+                  'w-full rounded-2xl border p-4 text-sm sm:text-base leading-relaxed whitespace-pre-wrap',
+                  hasPhotoBg
+                    ? 'bg-slate-950/[0.38] border-white/[0.18] text-white/95'
+                    : 'bg-white/80 border-slate-200/70 text-slate-800'
+                ]"
+              >
+                {{ question.explanation }}
               </div>
           </div>
       </div>
 
       <!-- Controls -->
-      <div class="mt-auto pt-6 border-t border-white/30 flex items-center justify-between relative z-10">
-         <div class="flex gap-2 sm:gap-4">
-           <button 
+      <div
+        :class="[
+          'mt-auto pt-6 border-t flex items-center justify-between gap-3 relative z-10',
+          hasPhotoBg ? 'border-white/20' : 'border-slate-200/70'
+        ]"
+      >
+         <div class="flex items-center gap-2 sm:gap-3">
+           <button
               @click="prevQuestion"
               :disabled="currentIdx === 0"
-              class="p-3 sm:p-4 rounded-2xl glass-button hover:bg-white/60 disabled:opacity-30 disabled:cursor-not-allowed text-slate-600 transition-all active:scale-95"
+              class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl glass-button flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed text-slate-700 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
               :title="t('quiz.prev')"
            >
-              <ChevronLeft :size="20" :stroke-width="3" class="sm:w-6 sm:h-6" />
+              <ChevronLeft :size="22" :stroke-width="2.75" />
            </button>
-           <button 
+           <button
               @click="toggleReveal"
-              class="p-3 sm:p-4 rounded-2xl glass-button text-brand-600 hover:text-brand-700 hover:bg-white/60 transition-all active:scale-95"
+              class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl glass-button flex items-center justify-center text-brand-600 hover:text-brand-700 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
               :title="revealed[currentIdx] ? t('quiz.hide') : t('quiz.show')"
            >
-              <EyeOff v-if="revealed[currentIdx]" :size="20" :stroke-width="2.5" class="sm:w-6 sm:h-6" />
-              <Eye v-else :size="20" :stroke-width="2.5" class="sm:w-6 sm:h-6" />
+              <EyeOff v-if="revealed[currentIdx]" :size="21" :stroke-width="2.4" />
+              <Eye v-else :size="21" :stroke-width="2.4" />
            </button>
-           <button 
+           <button
               @click="askAI"
               :disabled="aiLoading"
-              class="p-3 sm:p-4 rounded-2xl glass-button text-ember-600 hover:text-ember-700 hover:bg-white/60 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+              :class="[
+                'h-12 sm:h-14 rounded-2xl glass-button text-accent-600 hover:text-accent-700 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2',
+                aiLoading ? 'px-3.5 sm:px-4' : 'w-12 sm:w-14'
+              ]"
               :title="aiLoading ? t('app.ai.thinking') : t('app.ai.askAI')"
            >
-              <Bot :size="20" :stroke-width="2.5" :class="{ 'animate-pulse': aiLoading }" class="sm:w-6 sm:h-6" />
-              <span v-if="aiLoading" class="text-xs font-medium hidden sm:inline">{{ t('app.ai.thinking') }}</span>
+              <Bot :size="21" :stroke-width="2.4" :class="{ 'animate-pulse': aiLoading }" />
+              <span v-if="aiLoading" class="text-xs font-bold hidden sm:inline">{{ t('app.ai.thinking') }}</span>
            </button>
          </div>
-         
-         <button 
+
+         <button
            @click="nextQuestion"
-           class="flex items-center space-x-2 sm:space-x-3 bg-brand-800 hover:bg-brand-900 text-white ring-1 ring-inset ring-white/15 px-6 sm:px-8 py-3 sm:py-4 rounded-2xl font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-95 flex-shrink-0"
+           :class="[
+             'flex items-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex-shrink-0',
+             hasPhotoBg
+               ? 'bg-brand-500 hover:bg-brand-400 text-white shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20'
+               : 'bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/15 ring-1 ring-inset ring-white/10'
+           ]"
          >
            <span class="text-base sm:text-lg">{{ currentIdx === total - 1 ? t('quiz.finish') : t('quiz.next') }}</span>
-           <ChevronRight :size="18" :stroke-width="3" class="sm:w-5 sm:h-5" />
+           <ChevronRight :size="19" :stroke-width="2.75" />
          </button>
       </div>
+    </LiquidGlass>
 
-      <!-- AI Loading Display -->
-      <div 
-        v-if="aiLoading" 
-        class="mt-6 p-6 rounded-3xl border bg-ember-50/40 border-ember-200/50 text-ember-900 relative z-10 animate-scale-in backdrop-blur-md"
-      >
-        <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-full shrink-0 shadow-sm bg-ember-200 text-ember-700">
-            <Bot :size="28" class="animate-pulse"/>
-          </div>
-          <div class="font-bold text-xl">{{ t('app.ai.thinking') }}</div>
-          <div class="ml-auto flex space-x-1">
-            <div class="w-2 h-2 bg-ember-500 rounded-full animate-bounce-dots"></div>
-            <div class="w-2 h-2 bg-ember-500 rounded-full animate-bounce-dots"></div>
-            <div class="w-2 h-2 bg-ember-500 rounded-full animate-bounce-dots"></div>
-          </div>
+    <!-- AI Loading Floating Sheet -->
+    <LiquidGlass
+      v-if="aiLoading"
+      :radius="28"
+      :thickness="74"
+      :bezel="20"
+      :blur="0.55"
+      :specular-opacity="0.76"
+      :specular-saturation="5.5"
+      :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.28)' : 'rgba(255, 255, 255, 0.5)'"
+      class="mt-5 p-5 sm:p-6 animate-glass-in"
+    >
+      <div class="flex items-center gap-3.5">
+        <div
+          :class="[
+            'w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center shadow-sm',
+            hasPhotoBg ? 'bg-accent-500/25 text-accent-200 ring-1 ring-accent-400/35' : 'bg-accent-100/85 text-accent-700'
+          ]"
+        >
+          <Bot :size="24" class="animate-pulse" />
+        </div>
+        <div :class="['font-bold text-lg', hasPhotoBg ? 'text-white' : 'text-slate-800']">
+          {{ t('app.ai.thinking') }}
+        </div>
+        <div class="ml-auto flex items-center space-x-1.5">
+          <div :class="['w-2 h-2 rounded-full animate-bounce-dots', hasPhotoBg ? 'bg-accent-300' : 'bg-accent-500']"></div>
+          <div :class="['w-2 h-2 rounded-full animate-bounce-dots', hasPhotoBg ? 'bg-accent-300' : 'bg-accent-500']"></div>
+          <div :class="['w-2 h-2 rounded-full animate-bounce-dots', hasPhotoBg ? 'bg-accent-300' : 'bg-accent-500']"></div>
         </div>
       </div>
+    </LiquidGlass>
 
-      <!-- AI Answer Display -->
-      <div 
-        v-if="showAIAnswer && aiAnswer" 
-        class="mt-6 p-6 rounded-3xl border bg-ember-50/40 border-ember-200/50 text-ember-900 relative z-10 animate-scale-in backdrop-blur-md"
-      >
-        <div class="flex items-center gap-3 mb-4">
-          <div class="p-2.5 rounded-full shrink-0 shadow-sm bg-ember-200 text-ember-700">
-            <Bot :size="28"/>
-          </div>
-          <div class="font-bold text-xl">AI 解答</div>
-          <button 
-            @click="showAIAnswer = false"
-            class="ml-auto p-1 rounded-full hover:bg-ember-200/50 text-ember-500 hover:text-ember-700 transition-colors"
-          >
-            <X :size="20" />
-          </button>
+    <!-- AI Answer Floating Sheet -->
+    <LiquidGlass
+      v-if="showAIAnswer && aiAnswer"
+      :radius="28"
+      :thickness="74"
+      :bezel="20"
+      :blur="0.55"
+      :specular-opacity="0.76"
+      :specular-saturation="5.5"
+      :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.28)' : 'rgba(255, 255, 255, 0.5)'"
+      class="mt-5 p-6 md:p-7 animate-glass-in"
+    >
+      <div class="flex items-center gap-3.5 mb-4">
+        <div
+          :class="[
+            'w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center shadow-sm',
+            hasPhotoBg ? 'bg-accent-500/25 text-accent-200 ring-1 ring-accent-400/35' : 'bg-accent-100/85 text-accent-700'
+          ]"
+        >
+          <Bot :size="24" />
         </div>
-        
-        <div class="prose prose-ember max-w-none">
-          <div class="whitespace-pre-wrap text-sm leading-relaxed" v-html="renderMarkdown(aiAnswer)"></div>
+        <div :class="['font-bold text-lg', hasPhotoBg ? 'text-white' : 'text-slate-800']">
+          {{ t('app.ai.answerTitle') }}
+        </div>
+        <button
+          @click="showAIAnswer = false"
+          :class="[
+            'ml-auto w-9 h-9 rounded-full flex items-center justify-center transition-colors',
+            hasPhotoBg
+              ? 'bg-white/10 hover:bg-white/20 text-white/80 hover:text-white'
+              : 'bg-slate-900/5 hover:bg-slate-900/10 text-slate-500 hover:text-slate-800'
+          ]"
+        >
+          <X :size="18" />
+        </button>
+      </div>
+
+      <div
+        :class="[
+          'rounded-2xl border p-4 sm:p-5',
+          hasPhotoBg
+            ? 'bg-slate-950/[0.38] border-white/[0.18] text-white/95'
+            : 'bg-white/80 border-slate-200/70 text-slate-800'
+        ]"
+      >
+        <div :class="['max-w-none', hasPhotoBg ? 'prose-ember text-white/95' : 'text-slate-800']">
+          <div class="whitespace-pre-wrap text-sm sm:text-base leading-relaxed" v-html="renderMarkdown(aiAnswer)"></div>
         </div>
       </div>
     </LiquidGlass>
@@ -325,26 +697,45 @@
 
   <!-- Image Modal -->
   <Teleport to="body">
-    <div 
-      v-if="showImageModal" 
-      class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in p-4" 
+    <div
+      v-if="showImageModal"
+      class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/75 backdrop-blur-md animate-fade-in p-4 sm:p-6"
       @click="closeImageModal"
     >
-      <div 
-        class="relative max-w-[90vw] max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl"
+      <div
+        class="relative max-w-[92vw] max-h-[90vh] flex items-center justify-center"
         @click.stop
       >
-        <img 
-          :src="selectedImage" 
-          alt="Enlarged image" 
-          class="w-full h-full object-contain"
-        />
-        <button
-          @click="closeImageModal"
-          class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-colors"
+        <LiquidGlass
+          :radius="28"
+          :thickness="70"
+          :bezel="18"
+          :blur="0.4"
+          :specular-opacity="0.72"
+          :specular-saturation="5"
+          tint="rgba(15, 23, 42, 0.35)"
+          class="lg-keep-tint p-2 sm:p-2.5 overflow-hidden shadow-2xl animate-glass-in"
         >
-          <X :size="20" />
-        </button>
+          <img
+            :src="selectedImage"
+            alt="Enlarged image"
+            class="max-h-[84vh] max-w-[86vw] object-contain block rounded-[20px]"
+          />
+        </LiquidGlass>
+        <LiquidGlass
+          tag="button"
+          type="button"
+          radius="pill"
+          :thickness="60"
+          :bezel="14"
+          :blur="0.45"
+          :specular-opacity="0.78"
+          tint="rgba(15, 23, 42, 0.45)"
+          class="lg-keep-tint absolute -top-3 -right-3 sm:top-4 sm:right-4 w-11 h-11 text-white hover:scale-105 active:scale-95 flex items-center justify-center transition-transform shadow-lg"
+          @click="closeImageModal"
+        >
+          <X :size="20" :stroke-width="2.5" />
+        </LiquidGlass>
       </div>
     </div>
   </Teleport>
@@ -352,11 +743,21 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, h, nextTick, inject } from 'vue'
-import { ArrowLeft, CheckCircle, XCircle, ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw, LayoutDashboard, Trophy, CheckSquare, X, Copy, Bot } from 'lucide-vue-next'
+import { ArrowLeft, CheckCircle, XCircle, ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw, LayoutDashboard, Trophy, CheckSquare, X, Copy, Bot, HelpCircle } from 'lucide-vue-next'
 import LiquidGlass from './LiquidGlass.vue'
-import type { QuestionBank, QuestionItem } from '../types/types'
+import type { Option, QuestionBank, QuestionItem } from '@/types/types'
 import { useLanguage } from '../composables/useLanguage'
+import { useAppearance } from '@/composables/useAppearance'
 import { aiService } from '../services/aiService'
+import {
+  normalizeText,
+  isJudgmentQuestion,
+  isMultiSelectQuestion,
+  isShortAnswerQuestion,
+  isFillBlankQuestion,
+  isOptionCorrect,
+  normalizeJudgmentValue
+} from '@/utils/questionParser'
 
 interface Props {
   bank: QuestionBank
@@ -369,207 +770,265 @@ const emit = defineEmits<{
   exit: []
 }>()
 
-const { t } = useLanguage()
+const { t, language } = useLanguage()
+const { hasPhotoBg } = useAppearance()
 
 // Inject quiz stats functions from App.vue
 const updateQuizStats = inject<(correct: number, total: number) => void>('updateQuizStats')
 const resetQuizStats = inject<() => void>('resetQuizStats')
 
+// Deterministic confetti items (avoids Math.random() re-evaluation on Vue re-renders)
+const CONFETTI_EMOJIS = ['🎉', '⭐', '✨', '🏆', '💯'] as const
+const confettiItems = Array.from({ length: 20 }, (_, idx) => ({
+  id: idx,
+  left: `${((idx * 37 + 11) % 96) + 2}%`,
+  delay: `${((idx * 17) % 20) / 10}s`,
+  duration: `${2 + ((idx * 13) % 30) / 10}s`,
+  emoji: CONFETTI_EMOJIS[idx % CONFETTI_EMOJIS.length]
+}))
+
 // State
-const questions = ref<QuestionItem[]>(props.initialQuestions || props.bank.questions)
+const questions = ref<QuestionItem[]>(props.initialQuestions ?? props.bank.questions ?? [])
 const currentIdx = ref(0)
 const userAnswers = ref<Record<number, string[]>>({})
 const revealed = ref<Record<number, boolean>>({})
-const answeredBeforeReveal = ref<Record<number, boolean>>({}) // 记录是否在查看答案前就已回答
+const answeredBeforeReveal = ref<Record<number, boolean>>({})
+const lockedQuestions = ref<Record<number, boolean>>({})
+const selfEvaluations = ref<Record<number, 'correct' | 'wrong'>>({})
 const isFinished = ref(false)
 const showImageModal = ref(false)
 const selectedImage = ref('')
-const copyButtonText = ref('复制题目')
+const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
+let copyStatusTimer: ReturnType<typeof setTimeout> | null = null
 const showAIAnswer = ref(false)
 const aiAnswer = ref('')
 const aiLoading = ref(false)
-const blankInputRefs = ref<Record<number, HTMLInputElement>>({}) // 填空输入框的引用
-const textareaRef = ref<HTMLTextAreaElement | null>(null) // 单个填空textarea的引用
+let aiAbortController: AbortController | null = null
+const blankInputRefs = ref<Record<number, HTMLInputElement>>({})
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+
+// Helpers for question classification
+const isQuestionShortAnswer = (q: QuestionItem): boolean =>
+  isShortAnswerQuestion(q) && (q.options?.length ?? 0) === 0
+
+const isQuestionFillBlank = (q: QuestionItem): boolean =>
+  !isQuestionShortAnswer(q) && (isFillBlankQuestion(q) || (q.options?.length ?? 0) === 0)
 
 // Computed
 const total = computed(() => questions.value.length)
-const question = computed(() => questions.value[currentIdx.value])
+const question = computed<QuestionItem | undefined>(() => questions.value[currentIdx.value])
 
-const isJudgment = computed(() => {
-  if (!question.value) return false
-  if (question.value.type.includes("判断")) return true
-  if (question.value.title.includes("判断")) return true
-  if (question.value.options.length === 2) {
-     const hasKeywords = question.value.options.some(o => 
-       /^(true|false|对|错)/i.test(o.text)
-     )
-     if (hasKeywords) return true
+const isJudgment = computed(() => (question.value ? isJudgmentQuestion(question.value) : false))
+const isMultiSelect = computed(() =>
+  question.value ? !isJudgment.value && isMultiSelectQuestion(question.value) : false
+)
+const isShortAnswer = computed(() => (question.value ? isQuestionShortAnswer(question.value) : false))
+const isFillBlank = computed(() => (question.value ? isQuestionFillBlank(question.value) : false))
+
+const currentBlankCount = computed(() => getBlankCount(question.value))
+
+const isCurrentLocked = computed(
+  () => !!revealed.value[currentIdx.value] || !!lockedQuestions.value[currentIdx.value]
+)
+
+const isCurrentUngradable = computed(() => {
+  if (!question.value || isShortAnswer.value) return false
+  return (question.value.correctAnswer?.length ?? 0) === 0
+})
+
+const copyButtonText = computed(() => {
+  if (copyStatus.value === 'copied') return t('quiz.copied')
+  if (copyStatus.value === 'failed') return t('quiz.copyFailed')
+  return t('quiz.copyQuestion')
+})
+
+const getBlankCount = (q?: QuestionItem): number => {
+  if (!q) return 1
+  if (q.correctAnswer && q.correctAnswer.length > 1) {
+    return q.correctAnswer.length
   }
-  return false
-})
 
-const isMultiSelect = computed(() => question.value?.type.includes("多选"))
-const isText = computed(() => question.value?.type.includes("填空") || question.value?.type.includes("简答"))
+  const title = q.title || ''
+  let count = 0
 
-const isCurrentCorrect = computed(() => {
-  if (!question.value) return false
-  return checkAnswer(question.value, userAnswers.value[currentIdx.value] || [])
-})
+  const bracketMatches = title.match(/[（(]\s*[）)]/g)
+  if (bracketMatches) {
+    count += bracketMatches.length
+  }
 
-const results = computed(() => {
-  let correct = 0
-  let wrong = 0
-  
-  // 遍历所有已显示答案的题目
-  Object.keys(revealed.value).forEach(idxStr => {
-    const idx = parseInt(idxStr)
-    if (idx < questions.value.length && revealed.value[idx]) {
-      const q = questions.value[idx]
-      const userAns = userAnswers.value[idx] || []
-      const wasAnsweredFirst = answeredBeforeReveal.value[idx] || false
-      
-      // 如果用户在查看答案前就回答了，按正常逻辑判断
-      if (wasAnsweredFirst) {
-        const res = checkAnswer(q, userAns)
-        if (res === true) correct++
-        else wrong++
-      } else {
-        // 如果直接查看答案，计为错误
-        wrong++
-      }
-    }
-  })
-  
-  return { correct, wrong }
-})
+  const underlineMatches = title.match(/_{3,}/g)
+  if (underlineMatches) {
+    count += underlineMatches.length
+  }
 
-const isPerfect = computed(() => results.value.wrong === 0)
+  const titleWithoutBrackets = title.replace(/[（(]\s*[）)]/g, '')
+  const chineseSpaceMatches = titleWithoutBrackets.match(/[\u4e00-\u9fff]\s[\u4e00-\u9fff]/g)
+  if (chineseSpaceMatches) {
+    count += chineseSpaceMatches.length
+  }
 
-// Methods
-const normalizeText = (s: string) => {
-  return s.trim()
-    .toLowerCase()
-    // 转换全角字符为半角
-    .replace(/[\uff01-\uff5e]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
-    // 处理CJK兼容字符 - 将特殊编码的汉字转换为标准汉字
-    .replace(/[\u2f00-\u2fff]/g, (ch) => {
-      // 这是CJK部首补充区，需要转换为对应的标准汉字
-      const code = ch.charCodeAt(0)
-      // 特殊处理一些常见的字符映射
-      const mapping: Record<number, string> = {
-        0x2f42: '文', // ⽂ -> 文
-        0x2f06: '人', // ⼈ -> 人
-        0x2f08: '入', // ⼊ -> 入
-        0x2f0a: '刀', // ⼑ -> 刀
-        0x2f0b: '力', // ⼒ -> 力
-        0x2f11: '口', // ⼝ -> 口
-        0x2f1c: '大', // ⼤ -> 大
-        0x2f1d: '女', // ⼥ -> 女
-        0x2f1f: '子', // ⼦ -> 子
-        0x2f24: '心', // ⼼ -> 心
-        0x2f2c: '手', // ⼿ -> 手
-        0x2f38: '水', // ⽔ -> 水
-        0x2f3a: '火', // ⽕ -> 火
-        0x2f3e: '田', // ⽥ -> 田
-        0x2f52: '网', // ⽹ -> 网
-        0x2f5f: '糸', // ⽷ -> 糸
-        0x2f70: '艸', // ⾋ -> 艸
-        0x2f75: '言', // ⾔ -> 言
-        0x2f8a: '金', // ⾦ -> 金
-      }
-      return mapping[code] || ch
-    })
-    // 标点符号统一
-    .replace(/。/g, '.')
-    .replace(/，/g, ',')
-    .replace(/：/g, ':')
-    .replace(/？/g, '?')
-    .replace(/！/g, '!')
-    .replace(/（/g, '(')
-    .replace(/）/g, ')')
-    // 处理空白字符
-    .replace(/\s+/g, ' ')
-    // 移除常见的无关字符
-    .replace(/[""'']/g, '"')
-    .replace(/[、]/g, ',')
-    // 移除末尾的标点符号
-    .replace(/[.,;:!?]+$/, '')
-    // Unicode规范化 - 将不同编码的相同字符统一
-    .normalize('NFKC')
+  return count > 0 ? count : 1
 }
 
-const checkAnswer = (q: QuestionItem, userAns: string[]) => {
+const checkAnswer = (q: QuestionItem, userAns: string[]): boolean | null => {
   const correct = q.correctAnswer || []
   if (correct.length === 0) return null
 
-  const isTextType = q.type.includes("填空") || q.type.includes("简答")
+  if (isQuestionShortAnswer(q)) {
+    return null
+  }
 
-  if (isTextType) {
-    const blankCount = getBlankCount(q.title)
-    
-    if (blankCount > 1) {
-      // 多个填空：每个空格都要正确
-      if (userAns.length < blankCount || correct.length < blankCount) return false
-      
+  if (isQuestionFillBlank(q)) {
+    const blankCount = getBlankCount(q)
+
+    if (blankCount > 1 && correct.length >= blankCount) {
+      if (userAns.length < blankCount) return false
+
       for (let i = 0; i < blankCount; i++) {
         if (!userAns[i] || !correct[i]) return false
         const userNorm = normalizeText(userAns[i])
         const correctNorm = normalizeText(correct[i])
-        
-        // 精确匹配
+        if (!userNorm || !correctNorm) return false
+
         if (userNorm === correctNorm) continue
-        
-        // 只有当用户答案比正确答案长，且包含正确答案时才认为正确
-        // 这样可以处理用户输入了更完整答案的情况，但不允许部分匹配
         if (userNorm.length > correctNorm.length && userNorm.includes(correctNorm)) continue
-        
         return false
       }
       return true
-    } else {
-      // 单个填空：检查第一个答案是否匹配任何正确答案
-      if (userAns.length === 0) return false
-      const userNorm = normalizeText(userAns[0])
-      
-      return correct.some(c => {
-        const correctNorm = normalizeText(c)
-        // 精确匹配
-        if (userNorm === correctNorm) return true
-        // 只允许用户答案更完整的情况
-        if (userNorm.length > correctNorm.length && userNorm.includes(correctNorm)) return true
-        return false
-      })
+    }
+
+    const combinedUser = blankCount > 1 ? userAns.slice(0, blankCount).join(' ') : (userAns[0] || '')
+    const userNorm = normalizeText(combinedUser)
+    if (!userNorm) return false
+
+    return correct.some((c) => {
+      const correctNorm = normalizeText(c)
+      if (!correctNorm) return false
+      if (userNorm === correctNorm) return true
+      if (userNorm.length > correctNorm.length && userNorm.includes(correctNorm)) return true
+      return false
+    })
+  }
+
+  // Choice & judgment questions: use isOptionCorrect consistently with option highlighting
+  if (q.options && q.options.length > 0) {
+    const correctOptions = q.options.filter((opt) => isOptionCorrect(q, opt))
+    if (correctOptions.length > 0) {
+      if (userAns.length !== correctOptions.length) return false
+      const selectedNormSet = new Set(userAns.map((val) => normalizeText(val)))
+      const correctNormSet = new Set(correctOptions.map((opt) => normalizeText(opt.text)))
+      if (selectedNormSet.size !== correctNormSet.size) return false
+      for (const val of selectedNormSet) {
+        if (!correctNormSet.has(val)) return false
+      }
+      return true
     }
   }
 
-  // 选择题和判断题的逻辑保持不变
   if (userAns.length !== correct.length) return false
-  const s1 = [...userAns].sort()
-  const s2 = [...correct].sort()
-  return s1.every((val, index) => normalizeText(val) === normalizeText(s2[index]))
+  const s1 = userAns.map((val) => normalizeText(val)).sort()
+  const s2 = correct.map((val) => normalizeText(val)).sort()
+  return s1.every((val, index) => val === s2[index])
+}
+
+const getQuestionStatus = (idx: number): 'correct' | 'wrong' | 'unanswered' => {
+  if (idx < 0 || idx >= questions.value.length) return 'unanswered'
+  if (!revealed.value[idx]) return 'unanswered'
+
+  const q = questions.value[idx]
+  if (isQuestionShortAnswer(q)) {
+    const evalStatus = selfEvaluations.value[idx]
+    return evalStatus ?? 'unanswered'
+  }
+
+  if ((q.correctAnswer?.length ?? 0) === 0) {
+    return 'unanswered'
+  }
+
+  if (answeredBeforeReveal.value[idx]) {
+    const res = checkAnswer(q, userAnswers.value[idx] || [])
+    if (res === true) return 'correct'
+    if (res === false) return 'wrong'
+    return 'unanswered'
+  }
+
+  // Directly revealed without answering first
+  return 'wrong'
+}
+
+const isCurrentCorrect = computed(() => getQuestionStatus(currentIdx.value) === 'correct')
+
+const results = computed(() => {
+  let correct = 0
+  let wrong = 0
+  let unanswered = 0
+
+  for (let idx = 0; idx < questions.value.length; idx++) {
+    const status = getQuestionStatus(idx)
+    if (status === 'correct') correct++
+    else if (status === 'wrong') wrong++
+    else unanswered++
+  }
+
+  return { correct, wrong, unanswered }
+})
+
+const isPerfect = computed(
+  () => total.value > 0 && results.value.wrong === 0 && results.value.correct === total.value
+)
+
+const isIncomplete = computed(
+  () => !isPerfect.value && results.value.wrong === 0 && results.value.unanswered > 0
+)
+
+const resultsTitle = computed(() => {
+  if (isPerfect.value) return t('quiz.results.perfectTitle')
+  if (isIncomplete.value) return t('quiz.results.incompleteTitle')
+  return t('quiz.results.title')
+})
+
+const resultsMessage = computed(() => {
+  if (isPerfect.value) return t('quiz.results.msgPerfect')
+  if (isIncomplete.value) return t('quiz.results.msgIncomplete')
+  return t('quiz.results.msgKeepGoing')
+})
+
+// HTML & Code rendering helpers
+const HTML_TAG_REGEX =
+  /<\/?[a-z][a-z0-9-]*(?:\s+[a-z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/i
+
+const isHtml = (text: string): boolean => {
+  return HTML_TAG_REGEX.test(text) || text.includes('&lt;') || text.includes('&nbsp;')
 }
 
 const renderTitle = (title: string) => {
-  // 检查是否包含HTML标签
-  const hasHtmlTags = title.includes('<') && title.includes('>')
-  
-  if (hasHtmlTags) {
-    // 处理JSON转义的引号，但保持HTML标签作为文本显示
-    let processedTitle = title
-      .replace(/\\"/g, '"')  // JSON转义的双引号
-      .replace(/\\'/g, "'")  // JSON转义的单引号
-    
-    // 使用textContent而不是innerHTML，这样HTML标签会作为文本显示
+  if (HTML_TAG_REGEX.test(title)) {
+    const processedTitle = title
+      .replace(/\\"/g, '"')
+      .replace(/\\'/g, "'")
+
     return h('div', {
       class: 'text-xl md:text-3xl font-bold text-slate-800 leading-relaxed drop-shadow-sm select-text question-content'
     }, [
       h('span', {}, processedTitle)
     ])
   }
-  
-  const looksLikeJs = /function\s+\w+\s*\(|[{;}]/.test(title)
-  const looksLikePy = /\b(if|else|elif|while|for|def|class|print)\b/.test(title) || /:\s*\b(if|else|elif)\b/.test(title)
-  
+
+  const hasBracesAndSemi = /\{[\s\S]*;[\s\S]*\}/.test(title)
+  const looksLikeJs =
+    /\bfunction\s+\w*\s*\([^)]*\)\s*\{/.test(title) ||
+    /\b(?:const|let|var)\s+\w+\s*=\s*[^;]+;/.test(title) ||
+    /\bconsole\.log\s*\(/.test(title) ||
+    hasBracesAndSemi
+
+  const looksLikePy =
+    /\bdef\s+\w+\s*\([^)]*\)\s*:/.test(title) ||
+    /\bclass\s+\w+(?:\([^)]*\))?\s*:/.test(title) ||
+    /\bprint\s*\(/.test(title) ||
+    /(?:^|\n)>>>\s+/.test(title) ||
+    /\b(?:from\s+\w+\s+import\s+\w+|import\s+\w+(?:\s+as\s+\w+)?(?:\n|;))/.test(title) ||
+    /\b(?:if|elif|while|for)\s+[^:\n]+:\s*(?:\n|\s*(?:print\(|return\b|pass\b|break\b|continue\b|\w+\s*=))/.test(title)
+
   if (looksLikeJs || looksLikePy) {
     let formatted = title
     if (looksLikeJs) {
@@ -595,9 +1054,9 @@ const renderTitle = (title: string) => {
         .replace(/,\s*"/g, ',\n"')
         .replace(/\}\s*print/g, '\n}\nprint')
     }
-    
+
     const applyIndent = (code: string, lang: 'js' | 'py') => {
-      const lines = code.split('\n').map(l => l.trim())
+      const lines = code.split('\n').map((l) => l.trim())
       let indent = 0
       const out: string[] = []
       for (let i = 0; i < lines.length; i++) {
@@ -617,110 +1076,142 @@ const renderTitle = (title: string) => {
       }
       return out.join('\n')
     }
-    
+
     formatted = applyIndent(formatted, looksLikeJs ? 'js' : 'py')
-    return h('div', { class: 'rounded-2xl border border-slate-300/50 bg-slate-900/5 p-4 shadow-sm' }, [
-      h('pre', { 
-        class: 'text-base md:text-lg font-mono whitespace-pre-wrap text-slate-800 leading-relaxed drop-shadow-sm select-text' 
+    const photo = hasPhotoBg.value
+    return h('div', {
+      class: photo
+        ? 'rounded-2xl border border-white/[0.18] bg-slate-950/[0.38] p-4 shadow-sm'
+        : 'rounded-2xl border border-slate-200/80 bg-slate-900/[0.04] p-4 shadow-sm'
+    }, [
+      h('pre', {
+        class: `text-base md:text-lg font-mono whitespace-pre-wrap leading-relaxed select-text ${photo ? 'text-white/95' : 'text-slate-800'}`
       }, formatted)
     ])
   }
-  
-  return h('h2', { 
-    class: 'text-xl md:text-3xl font-bold text-slate-800 leading-relaxed drop-shadow-sm select-text' 
+
+  return h('h2', {
+    class: `text-xl md:text-3xl font-bold leading-relaxed tracking-tight select-text ${hasPhotoBg.value ? 'text-white' : 'text-slate-800'}`
   }, title)
 }
 
-const isHtml = (text: string) => {
-  return /<[a-z][\s\S]*>/i.test(text) || text.includes('&lt;') || text.includes('&nbsp;')
+// Option matching & styling helpers
+const isSelectedOption = (opt: Option): boolean => {
+  return (userAnswers.value[currentIdx.value] || []).includes(opt.text)
 }
 
-const getOptionClasses = (opt: any, i: number) => {
-  const isSelected = (userAnswers.value[currentIdx.value] || []).includes(opt.text)
-  const isActualAnswer = question.value.correctAnswer.includes(opt.text)
-  
-  let containerClass = "border-white/40 bg-white/20 hover:bg-white/40 cursor-pointer shadow-sm backdrop-blur-md"
+const isActualCorrectOption = (opt: Option): boolean => {
+  return question.value ? isOptionCorrect(question.value, opt) : false
+}
+
+const getOptionClasses = (opt: Option): string => {
+  const isSelected = isSelectedOption(opt)
+  const isActualAnswer = isActualCorrectOption(opt)
+  const photo = hasPhotoBg.value
+  const cursorClass = isCurrentLocked.value ? 'cursor-default' : 'cursor-pointer'
+
+  let containerClass = photo
+    ? `border-white/20 bg-white/10 hover:bg-white/[0.18] text-white ${cursorClass} shadow-sm backdrop-blur-md`
+    : `border-slate-200/70 bg-white/55 hover:bg-white/80 text-slate-800 ${cursorClass} shadow-sm backdrop-blur-md`
 
   if (revealed.value[currentIdx.value]) {
     if (isActualAnswer) {
-      containerClass = "border-sage-400 bg-sage-100/40 shadow-md ring-1 ring-sage-400/50"
+      containerClass = photo
+        ? 'border-sage-400/80 bg-sage-500/[0.22] text-white shadow-md ring-1 ring-sage-400/40 cursor-default backdrop-blur-md'
+        : 'border-sage-400 bg-sage-50/80 text-sage-900 shadow-md ring-1 ring-sage-400/40 cursor-default backdrop-blur-md'
     } else if (isSelected && !isActualAnswer) {
-      containerClass = "border-red-400 bg-red-100/40 shadow-md ring-1 ring-red-400/50"
+      containerClass = photo
+        ? 'border-red-400/80 bg-red-500/[0.22] text-white shadow-md ring-1 ring-red-400/40 cursor-default backdrop-blur-md'
+        : 'border-red-400 bg-red-50/80 text-red-900 shadow-md ring-1 ring-red-400/40 cursor-default backdrop-blur-md'
     } else {
-      containerClass = "border-transparent bg-slate-100/10 opacity-40"
+      containerClass = photo
+        ? 'border-white/10 bg-white/5 text-white/60 opacity-45 cursor-default'
+        : 'border-transparent bg-slate-100/40 text-slate-500 opacity-45 cursor-default'
     }
   } else if (isSelected) {
-    containerClass = "border-brand-400 bg-brand-50/40 ring-2 ring-brand-400/30 shadow-md"
+    containerClass = photo
+      ? `border-brand-400/80 bg-brand-500/[0.22] text-white ring-1 ring-brand-400/40 shadow-md ${cursorClass} backdrop-blur-md`
+      : `border-brand-500/70 bg-brand-50/80 text-brand-900 ring-1 ring-brand-400/30 shadow-md ${cursorClass} backdrop-blur-md`
   }
 
   return `relative p-5 rounded-2xl border-2 transition-all duration-200 flex items-start gap-4 group active:scale-[0.99] select-none ${containerClass}`
 }
 
-const getMarkerClasses = (opt: any) => {
-  const isSelected = (userAnswers.value[currentIdx.value] || []).includes(opt.text)
-  const isActualAnswer = question.value.correctAnswer.includes(opt.text)
-  
-  let markerClass = "border-slate-300/50 bg-white/50"
+const getMarkerClasses = (opt: Option): string => {
+  const isSelected = isSelectedOption(opt)
+  const isActualAnswer = isActualCorrectOption(opt)
+  const photo = hasPhotoBg.value
+
+  let markerClass = photo
+    ? 'border-white/35 bg-white/10'
+    : 'border-slate-300/80 bg-white/75'
 
   if (revealed.value[currentIdx.value]) {
     if (isActualAnswer) {
-      markerClass = "bg-sage-500 border-sage-500 text-white"
+      markerClass = 'bg-sage-500 border-sage-500 text-white'
     } else if (isSelected && !isActualAnswer) {
-      markerClass = "bg-red-500 border-red-500 text-white"
+      markerClass = 'bg-red-500 border-red-500 text-white'
     }
   } else if (isSelected) {
-    markerClass = "bg-brand-500 border-brand-500 text-white scale-110"
+    markerClass = 'bg-brand-500 border-brand-500 text-white scale-110'
   }
 
   return `mt-0.5 w-6 h-6 ${isMultiSelect.value ? 'rounded-lg' : 'rounded-full'} border-2 flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm ${markerClass}`
 }
 
-const getTextClasses = (opt: any) => {
-  const isSelected = (userAnswers.value[currentIdx.value] || []).includes(opt.text)
-  const isActualAnswer = question.value.correctAnswer.includes(opt.text)
-  
-  let textClass = "text-slate-700"
+const getTextClasses = (opt: Option): string => {
+  const isSelected = isSelectedOption(opt)
+  const isActualAnswer = isActualCorrectOption(opt)
+  const photo = hasPhotoBg.value
+
+  let textClass = photo ? 'text-white' : 'text-slate-800'
 
   if (revealed.value[currentIdx.value]) {
     if (isActualAnswer) {
-      textClass = "text-sage-900"
+      textClass = photo ? 'text-white' : 'text-sage-900'
     } else if (isSelected && !isActualAnswer) {
-      textClass = "text-red-900"
+      textClass = photo ? 'text-white' : 'text-red-900'
     }
   } else if (isSelected) {
-    textClass = "text-brand-900"
+    textClass = photo ? 'text-white' : 'text-brand-900'
   }
 
   return `flex-1 font-bold text-lg leading-snug ${textClass}`
 }
 
-const getOptionText = (opt: any) => {
+const getOptionText = (opt: Option): string => {
   if (isJudgment.value) {
-    return opt.text.replace(/^(true|false)[\.\s]*/i, '') || 
-           (opt.text.toLowerCase().includes('true') ? '对' : 
-            opt.text.toLowerCase().includes('false') ? '错' : opt.text)
+    const judgeVal = normalizeJudgmentValue(opt.text) ?? normalizeJudgmentValue(opt.label)
+    if (judgeVal === 'true') return t('quiz.judgmentTrue')
+    if (judgeVal === 'false') return t('quiz.judgmentFalse')
   }
   return opt.text
 }
 
-const getImageUrl = (imagePath: string) => {
-  // 如果是完整的URL（http/https），直接返回
-  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+const formatAnswerDisplay = (ans: string): string => {
+  if (isJudgment.value) {
+    const judgeVal = normalizeJudgmentValue(ans)
+    if (judgeVal === 'true') return t('quiz.judgmentTrue')
+    if (judgeVal === 'false') return t('quiz.judgmentFalse')
+  }
+  return ans
+}
+
+const getImageUrl = (imagePath: string): string => {
+  if (!imagePath) return ''
+  if (/^(?:https?:\/\/|data:|blob:|\/\/)/i.test(imagePath)) {
     return imagePath
   }
-  
-  // 对于本地图片，需要添加base路径
-  const baseUrl = '/Good-Review-VueVersion/'
-  let finalUrl = imagePath
-  
-  // 如果路径不是以base开头，添加base路径
-  if (!imagePath.startsWith(baseUrl)) {
-    // 移除开头的斜杠（如果有的话）
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath
-    finalUrl = baseUrl + cleanPath
+
+  const baseUrl = import.meta.env.BASE_URL || '/'
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+
+  if (imagePath.startsWith(normalizedBase)) {
+    return imagePath
   }
-  
-  return finalUrl
+
+  const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath
+  return `${normalizedBase}${cleanPath}`
 }
 
 const openImageModal = (imageUrl: string) => {
@@ -733,38 +1224,42 @@ const closeImageModal = () => {
   selectedImage.value = ''
 }
 
+const setCopyFeedback = (status: 'copied' | 'failed') => {
+  copyStatus.value = status
+  if (copyStatusTimer) {
+    clearTimeout(copyStatusTimer)
+  }
+  copyStatusTimer = setTimeout(() => {
+    copyStatus.value = 'idle'
+    copyStatusTimer = null
+  }, 2000)
+}
+
 const copyQuestion = async () => {
   if (!question.value) return
-  
-  // 构建要复制的文本
+
   let textToCopy = `${question.value.title}\n\n`
-  
-  // 添加选项
+
   if (question.value.options && question.value.options.length > 0) {
-    textToCopy += '选项：\n'
-    question.value.options.forEach(option => {
-      textToCopy += `${option.label}. ${option.text}\n`
+    textToCopy += `${t('quiz.copyOptionsLabel')}\n`
+    question.value.options.forEach((option) => {
+      if (isJudgment.value) {
+        textToCopy += `- ${getOptionText(option)}\n`
+      } else {
+        textToCopy += `${option.label}. ${option.text}\n`
+      }
     })
   }
-  
-  // 添加正确答案
+
   if (question.value.correctAnswer && question.value.correctAnswer.length > 0) {
-    textToCopy += `\n正确答案：${question.value.correctAnswer.join(', ')}`
+    textToCopy += `\n${t('quiz.copyAnswerLabel')}${question.value.correctAnswer.join(', ')}`
   }
-  
+
   try {
-    // 复制到剪贴板
     await navigator.clipboard.writeText(textToCopy)
-    
-    // 显示成功反馈
-    copyButtonText.value = '已复制!'
-    setTimeout(() => {
-      copyButtonText.value = '复制题目'
-    }, 2000)
-    
+    setCopyFeedback('copied')
   } catch (error) {
-    console.error('复制失败:', error)
-    // 降级方案：使用传统的复制方法
+    console.error('Copy failed:', error)
     try {
       const textArea = document.createElement('textarea')
       textArea.value = textToCopy
@@ -772,62 +1267,88 @@ const copyQuestion = async () => {
       textArea.select()
       document.execCommand('copy')
       document.body.removeChild(textArea)
-      
-      copyButtonText.value = '已复制!'
-      setTimeout(() => {
-        copyButtonText.value = '复制题目'
-      }, 2000)
+      setCopyFeedback('copied')
     } catch (fallbackError) {
-      console.error('降级复制也失败:', fallbackError)
-      copyButtonText.value = '复制失败'
-      setTimeout(() => {
-        copyButtonText.value = '复制题目'
-      }, 2000)
+      console.error('Fallback copy failed:', fallbackError)
+      setCopyFeedback('failed')
     }
   }
 }
 
+// Interaction handlers
+const setBlankInputRef = (index: number, el: unknown) => {
+  if (el instanceof HTMLInputElement) {
+    blankInputRefs.value[index] = el
+  } else {
+    delete blankInputRefs.value[index]
+  }
+}
+
 const handleSelect = (val: string) => {
-  if (revealed.value[currentIdx.value]) return
+  if (isCurrentLocked.value) return
 
   const current = userAnswers.value[currentIdx.value] || []
   if (isMultiSelect.value) {
     if (current.includes(val)) {
-      userAnswers.value[currentIdx.value] = current.filter(v => v !== val)
+      userAnswers.value[currentIdx.value] = current.filter((v) => v !== val)
     } else {
       userAnswers.value[currentIdx.value] = [...current, val]
     }
   } else {
     userAnswers.value[currentIdx.value] = [val]
-    // 记录用户在查看答案前就已回答
     answeredBeforeReveal.value[currentIdx.value] = true
+    lockedQuestions.value[currentIdx.value] = true
     setRevealed(currentIdx.value, true)
   }
 }
 
-const handleTextChange = (e: Event) => {
+const submitMultiSelect = () => {
+  if (isCurrentLocked.value) return
+  if ((userAnswers.value[currentIdx.value] || []).length === 0) return
+  answeredBeforeReveal.value[currentIdx.value] = true
+  lockedQuestions.value[currentIdx.value] = true
+  setRevealed(currentIdx.value, true)
+}
+
+const handleShortAnswerChange = (e: Event) => {
   if (revealed.value[currentIdx.value]) return
   const val = (e.target as HTMLTextAreaElement).value
   userAnswers.value[currentIdx.value] = [val]
-  // 记录用户正在输入答案
-  if (val.trim()) {
-    answeredBeforeReveal.value[currentIdx.value] = true
-  }
+}
+
+const revealShortAnswer = () => {
+  setRevealed(currentIdx.value, true)
+}
+
+const setSelfEvaluation = (evalResult: 'correct' | 'wrong') => {
+  selfEvaluations.value[currentIdx.value] = evalResult
+  updateQuizStatsImmediate()
+}
+
+const handleTextChange = (e: Event) => {
+  if (isCurrentLocked.value) return
+  const val = (e.target as HTMLTextAreaElement).value
+  userAnswers.value[currentIdx.value] = [val]
+}
+
+const submitFillBlank = () => {
+  if (isCurrentLocked.value || !hasValidAnswers()) return
+  answeredBeforeReveal.value[currentIdx.value] = true
+  lockedQuestions.value[currentIdx.value] = true
+  setRevealed(currentIdx.value, true)
 }
 
 const handleBlankKeyDown = (index: number, e: KeyboardEvent) => {
-  if (revealed.value[currentIdx.value]) return
-  
-  const blankCount = getBlankCount(question.value?.title || '')
-  
-  // 处理上下箭头键跳转
+  if (isCurrentLocked.value) return
+
+  const blankCount = getBlankCount(question.value)
+
   if (e.key === 'ArrowUp') {
     e.preventDefault()
     const prevIndex = index > 0 ? index - 1 : blankCount - 1
     const prevInput = blankInputRefs.value[prevIndex]
     if (prevInput) {
       prevInput.focus()
-      // 将光标移到末尾
       setTimeout(() => {
         prevInput.setSelectionRange(prevInput.value.length, prevInput.value.length)
       }, 0)
@@ -838,28 +1359,24 @@ const handleBlankKeyDown = (index: number, e: KeyboardEvent) => {
     const nextInput = blankInputRefs.value[nextIndex]
     if (nextInput) {
       nextInput.focus()
-      // 将光标移到末尾
       setTimeout(() => {
         nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length)
       }, 0)
     }
   } else if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
-    // 如果当前输入框有内容，跳转到下一个空的输入框
     const currentValue = userAnswers.value[currentIdx.value]?.[index] || ''
     if (currentValue.trim()) {
-      // 查找下一个空的输入框
       let nextEmptyIndex = -1
       const currentAnswers = userAnswers.value[currentIdx.value] || []
-      
+
       for (let i = index + 1; i < blankCount; i++) {
         if (!currentAnswers[i] || !currentAnswers[i].trim()) {
           nextEmptyIndex = i
           break
         }
       }
-      
-      // 如果没找到后面的空输入框，从头开始找
+
       if (nextEmptyIndex === -1) {
         for (let i = 0; i < index; i++) {
           if (!currentAnswers[i] || !currentAnswers[i].trim()) {
@@ -868,156 +1385,95 @@ const handleBlankKeyDown = (index: number, e: KeyboardEvent) => {
           }
         }
       }
-      
+
       if (nextEmptyIndex !== -1) {
-        const nextInput = blankInputRefs.value[nextEmptyIndex]
-        if (nextInput) {
-          nextInput.focus()
-        }
-      } else {
-        // 所有输入框都有内容，提交答案
-        if (hasValidAnswers()) {
-          answeredBeforeReveal.value[currentIdx.value] = true
-          setRevealed(currentIdx.value, true)
-        }
+        blankInputRefs.value[nextEmptyIndex]?.focus()
+      } else if (hasValidAnswers()) {
+        submitFillBlank()
       }
     }
   }
 }
 
 const handleBlankChange = (index: number, e: Event) => {
-  if (revealed.value[currentIdx.value]) return
+  if (isCurrentLocked.value) return
   const val = (e.target as HTMLInputElement).value
+  const blankCount = getBlankCount(question.value)
   const current = userAnswers.value[currentIdx.value] || []
-  const newAnswers = [...current]
+  const newAnswers = Array.from({ length: Math.max(blankCount, index + 1) }, (_, i) => current[i] ?? '')
   newAnswers[index] = val
   userAnswers.value[currentIdx.value] = newAnswers
-  
-  // 记录用户正在输入答案
-  if (val.trim()) {
-    answeredBeforeReveal.value[currentIdx.value] = true
-  }
 }
 
-const getBlankCount = (title: string) => {
-  // 计算题目中填空的数量，支持多种格式：
-  // 1. 括号格式：（ ）、( )
-  // 2. 下划线格式：______、________
-  // 3. 单个空格格式：被中文字符包围的单个空格
-  
-  let count = 0
-  
-  // 检测括号格式
-  const bracketMatches = title.match(/[（(]\s*[）)]/g)
-  if (bracketMatches) {
-    count += bracketMatches.length
-  }
-  
-  // 检测下划线格式（连续4个或以上下划线）
-  const underlineMatches = title.match(/_{4,}/g)
-  if (underlineMatches) {
-    count += underlineMatches.length
-  }
-  
-  // 检测单个空格格式：被中文字符包围的单个空格
-  // 先移除括号内的空格，然后检测被中文字符包围的单个空格
-  let titleWithoutBrackets = title.replace(/[（(]\s*[）)]/g, '')
-  // 匹配：中文字符 + 空格 + 中文字符
-  const chineseSpaceMatches = titleWithoutBrackets.match(/[\u4e00-\u9fff]\s[\u4e00-\u9fff]/g)
-  if (chineseSpaceMatches) {
-    count += chineseSpaceMatches.length
-  }
-  
-  // 如果没有检测到任何填空格式，默认返回1
-  return count > 0 ? count : 1
-}
-
-const isBlankCorrect = (index: number) => {
+const isBlankCorrect = (index: number): boolean => {
   if (!question.value) return false
   const userAns = userAnswers.value[currentIdx.value] || []
   const correctAns = question.value.correctAnswer || []
-  
+
   if (index >= correctAns.length || index >= userAns.length) return false
-  
-  const userNorm = normalizeText(userAns[index])
-  const correctNorm = normalizeText(correctAns[index])
-  
-  // 精确匹配
+
+  const userNorm = normalizeText(userAns[index] || '')
+  const correctNorm = normalizeText(correctAns[index] || '')
+  if (!userNorm || !correctNorm) return false
+
   if (userNorm === correctNorm) return true
-  // 只允许用户答案更完整的情况
   if (userNorm.length > correctNorm.length && userNorm.includes(correctNorm)) return true
-  
+
   return false
 }
 
-const hasValidAnswers = () => {
+const hasValidAnswers = (): boolean => {
+  if (!question.value) return false
   const current = userAnswers.value[currentIdx.value] || []
-  const blankCount = getBlankCount(question.value?.title || '')
-  
-  if (blankCount > 1) {
-    // 多个填空：检查是否所有空格都有答案
-    return current.length >= blankCount && current.every((ans, idx) => idx < blankCount ? ans?.trim() : true)
-  } else {
-    // 单个填空：检查第一个答案是否有内容
-    return current[0]?.trim()
+  const blankCount = getBlankCount(question.value)
+
+  for (let i = 0; i < blankCount; i++) {
+    if (!current[i] || !current[i].trim()) {
+      return false
+    }
   }
+  return true
 }
 
 const handleTextKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      if (userAnswers.value[currentIdx.value]?.[0]?.trim()) {
-        // 记录用户在查看答案前就已回答
-        answeredBeforeReveal.value[currentIdx.value] = true
-        setRevealed(currentIdx.value, true)
-      }
+    e.preventDefault()
+    if (hasValidAnswers()) {
+      submitFillBlank()
+    }
   }
 }
 
 const setRevealed = (idx: number, value: boolean) => {
   revealed.value[idx] = value
-  
-  // 如果是显示答案，立即更新统计
-  if (value && updateQuizStats) {
-    updateQuizStatsImmediate()
+  if (value && question.value && !isQuestionShortAnswer(question.value)) {
+    lockedQuestions.value[idx] = true
+  }
+  updateQuizStatsImmediate()
+}
+
+const updateQuizStatsImmediate = () => {
+  if (updateQuizStats) {
+    updateQuizStats(results.value.correct, questions.value.length)
   }
 }
 
-// 立即更新统计的函数
-const updateQuizStatsImmediate = () => {
-  let correct = 0
-  
-  // 遍历所有已显示答案的题目
-  Object.keys(revealed.value).forEach(idxStr => {
-    const idx = parseInt(idxStr)
-    if (idx < questions.value.length && revealed.value[idx]) {
-      const q = questions.value[idx]
-      const userAns = userAnswers.value[idx] || []
-      const wasAnsweredFirst = answeredBeforeReveal.value[idx] || false
-      
-      // 如果用户在查看答案前就回答了，按正常逻辑判断
-      if (wasAnsweredFirst) {
-        const res = checkAnswer(q, userAns)
-        if (res === true) correct++
-      }
-      // 如果直接查看答案，不增加正确数
-    }
-  })
-  
-  // 更新全局统计（用于Smart Blur功能）
-  // 传递正确数和当前题目总数
-  if (updateQuizStats) {
-    updateQuizStats(correct, questions.value.length)
+const resetAIState = () => {
+  if (aiAbortController) {
+    aiAbortController.abort()
+    aiAbortController = null
   }
+  showAIAnswer.value = false
+  aiAnswer.value = ''
+  aiLoading.value = false
 }
 
 const nextQuestion = () => {
-  // 清空当前题目的输入框引用
+  resetAIState()
   blankInputRefs.value = {}
-  
+
   if (currentIdx.value < total.value - 1) {
     currentIdx.value++
-    // 切换题目后自动聚焦到输入框
     autoFocusInput()
   } else {
     isFinished.value = true
@@ -1025,38 +1481,30 @@ const nextQuestion = () => {
 }
 
 const prevQuestion = () => {
-  // 清空当前题目的输入框引用
+  resetAIState()
   blankInputRefs.value = {}
-  
+
   if (currentIdx.value > 0) {
     currentIdx.value--
-    // 切换题目后自动聚焦到输入框
     autoFocusInput()
   }
 }
 
 const autoFocusInput = () => {
-  // 使用nextTick确保DOM已更新
   nextTick(() => {
-    if (!question.value) return
-    
-    const isTextType = question.value.type.includes("填空") || question.value.type.includes("简答")
-    
-    if (isTextType) {
-      const blankCount = getBlankCount(question.value.title)
-      
+    if (!question.value || revealed.value[currentIdx.value] || isCurrentLocked.value) return
+
+    if (isShortAnswer.value) {
+      textareaRef.value?.focus()
+      return
+    }
+
+    if (isFillBlank.value) {
+      const blankCount = getBlankCount(question.value)
       if (blankCount > 1) {
-        // 多个填空：聚焦到第一个输入框
-        const firstInput = blankInputRefs.value[0]
-        if (firstInput) {
-          firstInput.focus()
-        }
+        blankInputRefs.value[0]?.focus()
       } else {
-        // 单个填空：聚焦到textarea
-        const textarea = document.querySelector('textarea') as HTMLTextAreaElement
-        if (textarea && !revealed.value[currentIdx.value]) {
-          textarea.focus()
-        }
+        textareaRef.value?.focus()
       }
     }
   })
@@ -1067,21 +1515,8 @@ const toggleReveal = () => {
 }
 
 const handleRetryMistakes = () => {
-  const wrongQuestions = questions.value.filter((q, idx) => {
-    // 只有已显示答案的题目才参与错题筛选
-    if (!revealed.value[idx]) return false
-    
-    const userAns = userAnswers.value[idx] || []
-    const wasAnsweredFirst = answeredBeforeReveal.value[idx] || false
-    
-    // 如果用户在查看答案前就回答了，按正常逻辑判断
-    if (wasAnsweredFirst) {
-      return checkAnswer(q, userAns) === false
-    } else {
-      // 如果直接查看答案，也算错题
-      return true
-    }
-  })
+  resetAIState()
+  const wrongQuestions = questions.value.filter((_, idx) => getQuestionStatus(idx) === 'wrong')
 
   if (wrongQuestions.length > 0) {
     questions.value = wrongQuestions
@@ -1089,85 +1524,143 @@ const handleRetryMistakes = () => {
     userAnswers.value = {}
     revealed.value = {}
     answeredBeforeReveal.value = {}
+    lockedQuestions.value = {}
+    selfEvaluations.value = {}
+    blankInputRefs.value = {}
     isFinished.value = false
-    
-    // 重置答题统计，设置新的题目总数
+
     if (updateQuizStats) {
       updateQuizStats(0, wrongQuestions.length)
     }
+    autoFocusInput()
   }
 }
 
 const askAI = async () => {
   if (!question.value) return
-  
+
   if (!aiService.hasValidConfig()) {
-    alert(t('app.ai.error'))
+    alert(t('app.ai.noConfig'))
     return
   }
-  
+
+  resetAIState()
+
+  const controller = new AbortController()
+  aiAbortController = controller
+  const requestIdx = currentIdx.value
+  const requestQuestionId = question.value.id
+
   aiLoading.value = true
-  showAIAnswer.value = false
-  aiAnswer.value = ''
-  
+
   try {
-    // 准备问题和选项
-    const questionText = question.value.title
-    const options = question.value.options?.map(opt => opt.text) || []
-    
-    // 调用AI服务
-    const answer = await aiService.askQuestion(questionText, options)
-    
+    const answer = await aiService.askQuestion({
+      question: question.value.title,
+      options: question.value.options || [],
+      questionType: question.value.type,
+      correctAnswer: question.value.correctAnswer || [],
+      lang: language.value,
+      signal: controller.signal
+    })
+
+    if (
+      controller.signal.aborted ||
+      currentIdx.value !== requestIdx ||
+      question.value?.id !== requestQuestionId
+    ) {
+      return
+    }
+
     aiAnswer.value = answer
     showAIAnswer.value = true
   } catch (error) {
+    if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
+      return
+    }
     console.error('AI request failed:', error)
     alert(error instanceof Error ? error.message : t('app.ai.error'))
   } finally {
-    aiLoading.value = false
+    if (aiAbortController === controller) {
+      aiAbortController = null
+      aiLoading.value = false
+    }
   }
 }
 
-const renderMarkdown = (text: string) => {
+const escapeHtml = (raw: string): string =>
+  raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+
+const renderMarkdown = (text: string): string => {
   if (!text) return ''
-  
-  return text
-    // 粗体
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    // 斜体
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    // 代码块
-    .replace(/```([\s\S]*?)```/g, '<pre class="bg-slate-100 p-3 rounded-lg overflow-x-auto"><code>$1</code></pre>')
-    // 行内代码
-    .replace(/`(.*?)`/g, '<code class="bg-slate-100 px-1 py-0.5 rounded text-sm">$1</code>')
-    // 换行
+
+  const escaped = escapeHtml(text)
+  const placeholders: string[] = []
+  const stash = (html: string): string => {
+    const idx = placeholders.push(html) - 1
+    return `\u0000CODE_PLACEHOLDER_${idx}\u0000`
+  }
+
+  const photo = hasPhotoBg.value
+  const preClass = photo
+    ? 'bg-white/10 text-white/95 border border-white/15 p-3 rounded-xl overflow-x-auto my-2'
+    : 'bg-slate-100 text-slate-800 border border-slate-200/70 p-3 rounded-xl overflow-x-auto my-2'
+  const codeClass = photo
+    ? 'bg-white/15 text-white px-1.5 py-0.5 rounded text-sm'
+    : 'bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-sm'
+
+  // Extract fenced code blocks first so inner characters are never touched by bold/italic/newline regexes
+  let result = escaped.replace(/```(?:[a-zA-Z0-9_+-]+)?\n?([\s\S]*?)```/g, (_, code: string) =>
+    stash(`<pre class="${preClass}"><code>${code.replace(/\n$/, '')}</code></pre>`)
+  )
+
+  // Extract inline code
+  result = result.replace(/`([^`\n]+)`/g, (_, code: string) =>
+    stash(`<code class="${codeClass}">${code}</code>`)
+  )
+
+  // Format bold, italic, and line breaks on regular prose
+  result = result
+    .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
     .replace(/\n/g, '<br>')
+
+  // Restore protected code placeholders
+  return result.replace(/\u0000CODE_PLACEHOLDER_(\d+)\u0000/g, (_, idxStr: string) => {
+    return placeholders[Number(idxStr)] ?? ''
+  })
 }
 
 // Keyboard navigation
 const handleKey = (e: KeyboardEvent) => {
-  const target = e.target as HTMLElement
-  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+  if (showImageModal.value) {
+    if (e.key === 'Escape') {
+      closeImageModal()
+    }
     return
   }
-  
-  // ESC键关闭图片模态框
-  if (e.key === 'Escape' && showImageModal.value) {
-    closeImageModal()
+
+  const target = e.target as HTMLElement | null
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
     return
   }
-  
-  if (!isFinished.value) {
-    if (e.key === 'ArrowRight') nextQuestion()
-    if (e.key === 'ArrowLeft') prevQuestion()
+
+  if (!isFinished.value && total.value > 0) {
+    if (e.key === 'ArrowRight' && currentIdx.value < total.value - 1) {
+      nextQuestion()
+    } else if (e.key === 'ArrowLeft' && currentIdx.value > 0) {
+      prevQuestion()
+    }
   }
 }
 
 onMounted(() => {
   window.addEventListener('keydown', handleKey)
-  // 初始化时自动聚焦到输入框
   autoFocusInput()
-  // 初始化答题统计，设置题目总数
   if (updateQuizStats) {
     updateQuizStats(0, questions.value.length)
   }
@@ -1175,7 +1668,11 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKey)
-  // 组件卸载时重置答题统计
+  resetAIState()
+  if (copyStatusTimer) {
+    clearTimeout(copyStatusTimer)
+    copyStatusTimer = null
+  }
   if (resetQuizStats) {
     resetQuizStats()
   }

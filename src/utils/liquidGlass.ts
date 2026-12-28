@@ -114,7 +114,7 @@ export function generateDisplacementMap(
       if (op <= 0 || dist === 0) continue
       const cos = x / dist
       const sin = y / dist
-      const bi = Math.min(((fromSide / bezelWidth) * S) | 0, S - 1)
+      const bi = Math.max(0, Math.min(((fromSide / bezelWidth) * S) | 0, S - 1))
       const disp = profile[bi] || 0
       const dX = (-cos * disp) / maxDisp
       const dY = (-sin * disp) / maxDisp
@@ -131,9 +131,10 @@ export function generateSpecularMap(w: number, h: number, radius: number, bezelW
   const { c, ctx, img } = newCanvas(w, h)
   const d = img.data
   const r = radius
+  const effBezel = Math.max(1, Math.min(bezelWidth, r))
   const rSq = r * r
   const r1Sq = (r + 1) ** 2
-  const rBSq = Math.max(r - bezelWidth, 0) ** 2
+  const rBSq = Math.max(r - effBezel, 0) ** 2
   const wB = w - r * 2
   const hB = h - r * 2
   const sv = [Math.cos(angle), Math.sin(angle)]
@@ -150,7 +151,8 @@ export function generateSpecularMap(w: number, h: number, radius: number, bezelW
       const cos = x / dist
       const sin = -y / dist
       const dot = Math.abs(cos * sv[0] + sin * sv[1])
-      const edge = Math.sqrt(Math.max(0, 1 - (1 - fromSide) ** 2))
+      const t = Math.max(0, Math.min(1, fromSide / effBezel))
+      const edge = Math.pow(1 - t, 2.2)
       const coeff = dot * edge
       const col = (255 * coeff) | 0
       const idx = (y1 * w + x1) * 4
@@ -183,6 +185,7 @@ export interface GlassFilterMaps {
   scale: number
 }
 
+const CACHE_MAX_SIZE = 48
 const cache = new Map<string, GlassFilterMaps>()
 
 /** Build (and memoise) the displacement + specular maps for one glass size. */
@@ -194,7 +197,12 @@ export function buildGlassMaps(o: GlassFilterOptions): GlassFilterMaps | null {
   const bezel = Math.max(1, Math.min(o.bezel, radius - 1, Math.min(w, h) / 2 - 1))
   const key = [w, h, radius, bezel, o.thickness, o.ior, o.scaleRatio, o.surface].join('|')
   const hit = cache.get(key)
-  if (hit) return hit
+  if (hit) {
+    // Refresh recency for LRU eviction
+    cache.delete(key)
+    cache.set(key, hit)
+    return hit
+  }
   const profile = calculateRefractionProfile(o.thickness, bezel, SURFACE_FNS[o.surface], o.ior, 128)
   let maxDisp = 0
   for (const v of profile) maxDisp = Math.max(maxDisp, Math.abs(v))
@@ -203,10 +211,13 @@ export function buildGlassMaps(o: GlassFilterOptions): GlassFilterMaps | null {
     width: w,
     height: h,
     displacement: generateDisplacementMap(w, h, radius, bezel, profile, maxDisp),
-    specular: generateSpecularMap(w, h, radius, bezel * 2.5),
+    specular: generateSpecularMap(w, h, radius, bezel),
     scale: maxDisp * o.scaleRatio,
   }
-  if (cache.size > 24) cache.clear()
+  if (cache.size >= CACHE_MAX_SIZE) {
+    const oldestKey = cache.keys().next().value
+    if (oldestKey !== undefined) cache.delete(oldestKey)
+  }
   cache.set(key, maps)
   return maps
 }
