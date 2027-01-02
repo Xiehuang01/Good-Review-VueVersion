@@ -367,7 +367,7 @@
             v-for="(opt, i) in question.options"
             :key="`${currentIdx}-${i}`"
             @click="handleSelect(opt.text)"
-            :class="getOptionClasses(opt)"
+            :class="[getOptionClasses(opt), 'quiz-option']"
           >
             <div :class="getMarkerClasses(opt)">
               <div
@@ -742,8 +742,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, h, nextTick, inject } from 'vue'
-import { ArrowLeft, CheckCircle, XCircle, ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw, LayoutDashboard, Trophy, CheckSquare, X, Copy, Bot, HelpCircle } from 'lucide-vue-next'
+import { ref, computed, onMounted, onUnmounted, h, nextTick, inject, watch } from 'vue'
+import { enterRise, pulseCorrect, shakeWrong } from '@/utils/motion'
+import { ArrowLeft, CheckCircle, XCircle, ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw, LayoutDashboard, Trophy, CheckSquare, X, Copy, Bot, HelpCircle } from '@/components/icons'
 import LiquidGlass from './LiquidGlass.vue'
 import type { Option, QuestionBank, QuestionItem } from '@/types/types'
 import { useLanguage } from '../composables/useLanguage'
@@ -1299,7 +1300,18 @@ const handleSelect = (val: string) => {
     answeredBeforeReveal.value[currentIdx.value] = true
     lockedQuestions.value[currentIdx.value] = true
     setRevealed(currentIdx.value, true)
+    playAnswerFeedback()
   }
+}
+
+const playAnswerFeedback = () => {
+  nextTick(() => {
+    const opts = Array.from(document.querySelectorAll<HTMLElement>('.quiz-option'))
+    const correct = opts.filter(el => el.className.includes('sage'))
+    const wrong = opts.filter(el => el.className.includes('red-'))
+    pulseCorrect(correct)
+    shakeWrong(wrong)
+  })
 }
 
 const submitMultiSelect = () => {
@@ -1308,6 +1320,7 @@ const submitMultiSelect = () => {
   answeredBeforeReveal.value[currentIdx.value] = true
   lockedQuestions.value[currentIdx.value] = true
   setRevealed(currentIdx.value, true)
+  playAnswerFeedback()
 }
 
 const handleShortAnswerChange = (e: Event) => {
@@ -1658,8 +1671,13 @@ const handleKey = (e: KeyboardEvent) => {
   }
 }
 
+watch(currentIdx, () => {
+  nextTick(() => enterRise(document.querySelectorAll('.quiz-option'), { y: 8, duration: 320, staggerMs: 40 }))
+})
+
 onMounted(() => {
   window.addEventListener('keydown', handleKey)
+  nextTick(() => enterRise(document.querySelectorAll('.quiz-option'), { y: 8, duration: 320, staggerMs: 40 }))
   autoFocusInput()
   if (updateQuizStats) {
     updateQuizStats(0, questions.value.length)

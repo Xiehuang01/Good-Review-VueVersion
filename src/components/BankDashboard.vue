@@ -71,7 +71,24 @@
                 {{ new Date(bank.createdAt).toLocaleDateString() }}
               </div>
             </div>
-            <!-- 删除按钮在右上角 -->
+            <!-- 分享和删除按钮在右上角 -->
+            <div class="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              data-testid="share-bank"
+              @click.stop="handleShare(bank)"
+              :disabled="sharingIds.includes(bank.id)"
+              :class="[
+                'p-2 rounded-xl transition-all border border-transparent active:scale-95 disabled:opacity-50',
+                hasPhotoBg
+                  ? 'text-white/80 hover:text-white hover:bg-white/15 hover:border-white/25'
+                  : 'text-slate-500 hover:text-brand-600 hover:bg-white/70 hover:border-brand-200/60'
+              ]"
+              :title="t('dashboard.btnShare')"
+              :aria-label="t('dashboard.btnShare')"
+            >
+              <Share2 :size="16" />
+            </button>
             <button
               type="button"
               @click.stop="emit('delete', bank.id)"
@@ -85,6 +102,7 @@
             >
               <Trash2 :size="16" />
             </button>
+            </div>
           </div>
 
           <h3
@@ -111,6 +129,15 @@
               <Layers :size="14" />
               <span>{{ bank.questions.length }} {{ t('dashboard.questions') }}</span>
             </div>
+            <span
+              v-if="shareFeedback && shareFeedback.bankId === bank.id"
+              role="status"
+              data-testid="share-feedback"
+              :title="shareFeedback.message"
+              :class="['ml-3 inline-flex items-center gap-1 text-xs font-semibold', hasPhotoBg ? 'text-white' : 'text-slate-700']"
+            >
+              {{ shareFeedback.message }}
+            </span>
           </div>
         </div>
 
@@ -306,8 +333,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { Trash2, PlayCircle, BookOpen, Layers, Filter, CheckSquare, Square, X, FileText } from 'lucide-vue-next'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { enterRise } from '@/utils/motion'
+import { Trash2, PlayCircle, BookOpen, Layers, Filter, CheckSquare, Square, X, FileText, Share2 } from '@/components/icons'
+import { shareBank } from '@/utils/shareBank'
 import type { QuestionBank, QuestionItem } from '../types/types'
 import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'
@@ -347,10 +376,44 @@ const handleKeyDown = (e: KeyboardEvent) => {
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
+  nextTick(() => enterRise(document.querySelectorAll('.liquid-glass.group'), { y: 12, duration: 420, staggerMs: 45 }))
 })
+
+let shareFeedbackTimer: ReturnType<typeof setTimeout> | null = null
+const sharingIds = ref<string[]>([])
+const shareFeedback = ref<{ bankId: string; message: string } | null>(null)
+
+const showShareFeedback = (bankId: string, message: string) => {
+  if (shareFeedbackTimer !== null) clearTimeout(shareFeedbackTimer)
+  shareFeedback.value = { bankId, message }
+  shareFeedbackTimer = setTimeout(() => {
+    shareFeedback.value = null
+    shareFeedbackTimer = null
+  }, 3000)
+}
+
+const handleShare = async (bank: QuestionBank) => {
+  if (sharingIds.value.includes(bank.id)) return
+  if (!bank.questions.length) {
+    showShareFeedback(bank.id, t('dashboard.shareEmpty'))
+    return
+  }
+  sharingIds.value.push(bank.id)
+  try {
+    const result = await shareBank(bank)
+    if (result === 'downloaded') showShareFeedback(bank.id, t('dashboard.shareExported'))
+    else if (result === 'shared') showShareFeedback(bank.id, t('dashboard.shareShared'))
+  } catch (err) {
+    console.error('Failed to share bank:', err)
+    showShareFeedback(bank.id, t('dashboard.shareFailed'))
+  } finally {
+    sharingIds.value = sharingIds.value.filter((id) => id !== bank.id)
+  }
+}
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown)
+  if (shareFeedbackTimer !== null) clearTimeout(shareFeedbackTimer)
 })
 
 // Helper to generate groups (types + chunks)

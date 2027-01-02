@@ -284,7 +284,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { Upload, AlertCircle, Sparkles } from 'lucide-vue-next'
+import { Upload, AlertCircle, Sparkles } from '@/components/icons'
 import type { QuestionBank } from '../types/types'
 import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'

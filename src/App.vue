@@ -156,10 +156,11 @@
 
                 <!-- Settings Dropdown — macOS Tahoe "Control Center" style.
                      No container panel: a transparent layout wrapper, every module is its own LiquidGlass. -->
+                <Transition :css="false" @enter="onSettingsEnter" @leave="onSettingsLeave">
                 <div
                   v-if="showSettingsDropdown"
                   ref="settingsDropdownRef"
-                  class="settings-dropdown cc-layout absolute left-0 right-0 sm:left-auto top-full mt-2 sm:w-[348px] animate-glass-in z-[60]"
+                  class="settings-dropdown cc-layout absolute left-0 right-0 sm:left-auto top-full mt-2 sm:w-[348px] z-[60]"
                   @click.stop
                 >
                   <div class="grid grid-cols-4 gap-2.5 text-white select-none">
@@ -315,6 +316,7 @@
                     </div>
                   </div>
                 </div>
+                </Transition>
               </div>
             </div>
           </div>
@@ -322,7 +324,7 @@
       </LiquidGlass>
 
       <!-- Main Content -->
-      <main :class="[
+      <main ref="mainRef" :class="[
         'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 animate-glass-in pb-24 sm:pb-10 relative z-10',
         hasPhotoBg ? 'custom-bg-text' : ''
       ]">
@@ -550,9 +552,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, watchEffect, onMounted, onUnmounted, provide } from 'vue'
+import { computed, ref, watch, watchEffect, onMounted, onUnmounted, provide, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { Layout, Import, BookMarked, Sparkles, Languages, Github, X, Settings, RotateCcw, ImageIcon, Trash2, Bot, Shuffle, Droplet, Droplets, Pipette } from 'lucide-vue-next'
+import { Layout, Import, BookMarked, Sparkles, Languages, Github, X, Settings, RotateCcw, ImageIcon, Trash2, Bot, Shuffle, Droplet, Droplets, Pipette } from '@/components/icons'
 import { provideLanguage } from './composables/useLanguage'
 import { useBankStore } from './stores/bankStore'
 import { aiService } from './services/aiService'
@@ -560,6 +562,7 @@ import CustomSelect from './components/CustomSelect.vue'
 import { useTheme } from './composables/useTheme'
 import { useAppearance } from './composables/useAppearance'
 import LiquidGlass from './components/LiquidGlass.vue'
+import { enterRise, leaveSink } from './utils/motion'
 import { setGlassBlur } from './utils/liquidGlass'
 import { WALLPAPERS, wallpaperUrl, randomWallpaperIndex } from './constants/wallpapers'
 
@@ -571,6 +574,21 @@ const bankStore = useBankStore()
 
 // Route
 const route = useRoute()
+
+const mainRef = ref<HTMLElement | null>(null)
+
+const onSettingsEnter = (el: Element, done: () => void) => {
+  enterRise(el as HTMLElement, { y: 8, duration: 280 })
+  done()
+}
+const onSettingsLeave = (el: Element, done: () => void) => {
+  leaveSink(el as HTMLElement, 160).then(done)
+}
+
+watch(() => route.path, async () => {
+  await nextTick()
+  enterRise(mainRef.value, { y: 8, duration: 320 })
+})
 
 // 内部滚动容器引用
 const scrollContainerRef = ref<HTMLElement | null>(null)
@@ -713,10 +731,13 @@ interface AIConfigState {
   model: string
 }
 
+const DEFAULT_AI_MODEL = 'deepseek-ai/DeepSeek-V4-Flash'
+const SUPPORTED_AI_MODELS = ['deepseek-ai/DeepSeek-V4-Flash', 'zai-org/GLM-5.3-Flash']
+
 const createDefaultAIConfig = (): AIConfigState => ({
   platform: 'siliconflow',
   apiKey: '',
-  model: 'deepseek-ai/DeepSeek-V3'
+  model: DEFAULT_AI_MODEL
 })
 
 const aiConfig = ref<AIConfigState>(createDefaultAIConfig())
@@ -728,8 +749,8 @@ const platformOptions = computed(() => [
 ])
 
 const modelOptions = [
-  { value: 'deepseek-ai/DeepSeek-R1', label: 'DeepSeek R1' },
-  { value: 'deepseek-ai/DeepSeek-V3', label: 'DeepSeek V3' }
+  { value: 'deepseek-ai/DeepSeek-V4-Flash', label: 'DeepSeek V4 Flash' },
+  { value: 'zai-org/GLM-5.3-Flash', label: 'GLM 5.3 Flash' }
 ]
 
 // 文件输入引用
@@ -981,7 +1002,8 @@ const loadAIConfig = () => {
         aiConfig.value = {
           platform: typeof parsed.platform === 'string' ? parsed.platform : 'siliconflow',
           apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
-          model: typeof parsed.model === 'string' ? parsed.model : 'deepseek-ai/DeepSeek-V3'
+          // Older saves may point at retired models (DeepSeek V3 / R1); move them to the new default
+          model: typeof parsed.model === 'string' && SUPPORTED_AI_MODELS.includes(parsed.model) ? parsed.model : DEFAULT_AI_MODEL
         }
       }
     } else {

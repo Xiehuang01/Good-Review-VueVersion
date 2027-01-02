@@ -75,7 +75,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { FileText } from 'lucide-vue-next'
+import { FileText } from '@/components/icons'
 import QuizPlayer from '@/components/QuizPlayer.vue'
 import LiquidGlass from '@/components/LiquidGlass.vue'
 import { useBankStore } from '../stores/bankStore'

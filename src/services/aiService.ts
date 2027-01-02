@@ -51,7 +51,7 @@ export class AIService {
           this.config = {
             platform: String(parsed.platform || 'siliconflow'),
             apiKey: String(parsed.apiKey || ''),
-            model: String(parsed.model || 'deepseek-ai/DeepSeek-V3')
+            model: ['deepseek-ai/DeepSeek-V4-Flash', 'zai-org/GLM-5.3-Flash'].includes(parsed.model) ? String(parsed.model) : 'deepseek-ai/DeepSeek-V4-Flash'
           }
         }
       }
@@ -105,7 +105,7 @@ export class AIService {
   private async callSiliconFlow(params: AskQuestionParams & { lang: Language }): Promise<string> {
     const { lang, signal } = params
     const aiMessages = translations[lang].app.ai
-    const model = this.config!.model || 'deepseek-ai/DeepSeek-V3'
+    const model = this.config!.model || 'deepseek-ai/DeepSeek-V4-Flash'
     const maxTokens = this.isReasoningModel(model) ? 2048 : 800
 
     const systemPrompt =

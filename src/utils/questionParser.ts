@@ -248,6 +248,13 @@ function canonicalizeOptionAnswers(rawAnswers: string[], options: Option[], judg
     const trimmed = String(raw ?? '').trim()
     if (!trimmed) continue
 
+    // Exact matches take precedence over punctuation-insensitive matching.
+    const exactTextMatch = options.find((o) => o.text === trimmed)
+    if (exactTextMatch) {
+      pushUnique(exactTextMatch.text)
+      continue
+    }
+
     // 1. Direct text match
     const textMatch = options.find((o) => normalizeText(o.text) === normalizeText(trimmed))
     if (textMatch) {
