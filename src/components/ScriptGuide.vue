@@ -5,7 +5,7 @@
         {{ t('guide.title') }} <br class="sm:hidden" />
         <span :class="hasPhotoBg ? 'text-brand-300' : 'text-brand-600'">{{ t('guide.titleHighlight') }}</span>
       </h1>
-      <p class="text-lg text-slate-600/90 max-w-xl mx-auto leading-relaxed px-4 font-medium">
+      <p class="text-lg text-slate-600/90 max-w-none mx-auto leading-relaxed px-4 font-medium sm:whitespace-nowrap">
         {{ t('guide.subtitle') }}
       </p>
     </div>
@@ -60,7 +60,7 @@
               <pre class="text-sky-200 font-mono text-[11px] leading-relaxed overflow-x-auto custom-scrollbar m-0"><code>{{ jsonPreview }}</code></pre>
             </div>
 
-            <!-- Primary CTA + Secondary 2-col row -->
+            <!-- Primary CTA + Skill download -->
             <div class="space-y-2.5">
               <button
                 type="button"
@@ -72,27 +72,24 @@
                 <span>{{ copiedPrompt ? t('guide.step1.promptCopied') : t('guide.step1.copyPrompt') }}</span>
               </button>
 
-              <div class="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  @click="handleDownloadSkill"
-                  class="py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
-                >
-                  <CheckCircle2 v-if="downloadedSkill" :size="17" class="shrink-0" />
-                  <Download v-else :size="17" class="shrink-0" />
-                  <span>{{ downloadedSkill ? t('guide.step1.skillDownloaded') : t('guide.step1.downloadSkill') }}</span>
-                </button>
-
-                <button
-                  type="button"
-                  @click="handleCopyFormat"
-                  class="py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
-                >
-                  <CheckCircle2 v-if="copiedFormat" :size="17" class="shrink-0" />
-                  <FileText v-else :size="17" class="shrink-0" />
-                  <span>{{ copiedFormat ? t('guide.step1.formatCopied') : t('guide.step1.copyFormat') }}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                @click="handleDownloadSkill"
+                class="w-full py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
+              >
+                <CheckCircle2 v-if="downloadedSkill" :size="17" class="shrink-0" />
+                <Download v-else :size="17" class="shrink-0" />
+                <span>{{ downloadedSkill ? t('guide.step1.skillDownloaded') : t('guide.step1.downloadSkill') }}</span>
+              </button>
+              <p
+                data-testid="skill-install-hint"
+                :class="[
+                  'text-xs leading-relaxed font-medium text-center',
+                  hasPhotoBg ? 'text-white' : 'text-slate-600'
+                ]"
+              >
+                {{ t('guide.step1.skillInstall') }}
+              </p>
             </div>
 
             <div class="flex items-center justify-center gap-2 text-xs font-bold text-slate-500 tracking-wide text-center pt-0.5">
@@ -195,21 +192,24 @@
 
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
-import { Clipboard, CheckCircle2, Sparkles, ArrowDownCircle, Database, FileText, Download } from 'lucide-vue-next'
+import { strToU8, zipSync, type Zippable } from 'fflate'
+import { Clipboard, CheckCircle2, Sparkles, ArrowDownCircle, Database, Download } from '@/components/icons'
 import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'
 import { useAppearance } from '../composables/useAppearance'
-import { buildAIPrompt, STANDARD_FORMAT_JSON } from '@/utils/questionParser'
-import bankGeneratorSkill from '../../.agents/skills/good-review-bank-generator/SKILL.md?raw'
+import { buildAIPrompt } from '@/utils/questionParser'
+const skillFolder = 'good-review-bank-generator'
+const skillFiles = import.meta.glob<string>(
+  ['../../.agents/skills/good-review-bank-generator/**/*', '!../../.agents/skills/good-review-bank-generator/**/.DS_Store'],
+  { query: '?raw', import: 'default', eager: true }
+)
 
 const { t, language } = useLanguage()
 const { hasPhotoBg } = useAppearance()
 const copiedPrompt = ref(false)
-const copiedFormat = ref(false)
 const downloadedSkill = ref(false)
 
 let promptTimer: ReturnType<typeof setTimeout> | null = null
-let formatTimer: ReturnType<typeof setTimeout> | null = null
 let skillTimer: ReturnType<typeof setTimeout> | null = null
 
 const jsonPreview = `{
@@ -265,27 +265,32 @@ const handleCopyPrompt = async () => {
   }, 2000)
 }
 
-const handleCopyFormat = async () => {
-  const jsonString = JSON.stringify(STANDARD_FORMAT_JSON, null, 2)
-  const ok = await copyTextToClipboard(jsonString)
-  if (!ok) return
-
-  copiedFormat.value = true
-  if (formatTimer !== null) clearTimeout(formatTimer)
-  formatTimer = setTimeout(() => {
-    copiedFormat.value = false
-    formatTimer = null
-  }, 2000)
-}
-
 const handleDownloadSkill = () => {
-  const blob = new Blob([bankGeneratorSkill], { type: 'text/markdown;charset=utf-8' })
+  const marker = '/' + skillFolder + '/'
+  const files: Zippable = {}
+  const paths = Object.keys(skillFiles).sort((a, b) => {
+    const aMain = a.endsWith(marker + 'SKILL.md')
+    const bMain = b.endsWith(marker + 'SKILL.md')
+    if (aMain !== bMain) return aMain ? -1 : 1
+    return a.localeCompare(b)
+  })
+  for (const path of paths) {
+    const relativePath = path.slice(path.indexOf(marker) + marker.length)
+    files[skillFolder + '/' + relativePath] = strToU8(skillFiles[path])
+  }
+  const archive = zipSync(files, {
+    level: 6,
+    mtime: new Date(),
+    os: 3,
+    attrs: 0o100644 << 16
+  })
+  const blob = new Blob([archive], { type: 'application/zip' })
   const url = URL.createObjectURL(blob)
   let link: HTMLAnchorElement | null = null
   try {
     link = document.createElement('a')
     link.href = url
-    link.download = 'SKILL.md'
+    link.download = skillFolder + '.zip'
     document.body.appendChild(link)
     link.click()
   } finally {
@@ -307,10 +312,6 @@ onUnmounted(() => {
   if (promptTimer !== null) {
     clearTimeout(promptTimer)
     promptTimer = null
-  }
-  if (formatTimer !== null) {
-    clearTimeout(formatTimer)
-    formatTimer = null
   }
   if (skillTimer !== null) {
     clearTimeout(skillTimer)

@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { AlertTriangle } from 'lucide-vue-next'
+import { AlertTriangle } from '@/components/icons'
 import BankDashboard from '@/components/BankDashboard.vue'
 import LiquidGlass from '@/components/LiquidGlass.vue'
 import type { QuestionItem } from '@/types/types'

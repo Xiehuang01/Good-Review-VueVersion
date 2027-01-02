@@ -97,9 +97,8 @@ export const translations = {
         desc: "Supports Single Choice, Multiple Choice, True/False, Fill-in-the-Blank, and Short Answer. Copy the prompt with template and send it with your notes to any AI.",
         copyPrompt: "Copy AI Prompt",
         promptCopied: "Copied!",
-        copyFormat: "Copy JSON",
-        formatCopied: "Copied!",
-        downloadSkill: "Download Skill",
+        downloadSkill: "Download Skill Package (.zip)",
+        skillInstall: "To install the Skill package, unzip it and move the good-review-bank-generator folder into ~/.claude/skills/ (Claude Code), ~/.agents/skills/ (Codex), or your project's .agents/skills/; or upload the zip directly on Claude's Skills page.",
         skillDownloaded: "Saved!",
         tip: "Works with Gemini, ChatGPT, DeepSeek, Doubao, Antigravity & Claude Code",
         supportedTypes: "5 Question Types: Single · Multi · True/False · Blank · Short Answer"
@@ -112,7 +111,7 @@ export const translations = {
         panelDesc: "Paste the AI prompt + your material into any AI chat to get a structured JSON bank.",
         import: "Import & Practice",
         importDesc: "Paste the AI output (Markdown code blocks supported!) or drop a .json file on the Import tab.",
-        tipBox: "Tip: Pure frontend & local storage — your banks stay private in your browser. Share banks by sharing the .json file."
+        tipBox: "Tip: Pure frontend & local storage — your banks stay private in your browser. Click the share button on a bank to export a .json file and send it to someone else, who can import it directly."
       }
     },
     import: {
@@ -141,6 +140,11 @@ export const translations = {
       btnPractice: "Review Now",
       btnExam: "Mock Exam",
       btnDelete: "Remove",
+      btnShare: "Share bank",
+      shareExported: "Exported",
+      shareShared: "Shared",
+      shareFailed: "Sharing failed. Please try again.",
+      shareEmpty: "This bank has no questions to share.",
       deleteConfirmTitle: "Delete Review?",
       deleteConfirm: "This action cannot be undone.",
       setupTitle: "Practice Setup",
@@ -302,9 +306,8 @@ export const translations = {
         desc: "完整支持单选、多选、判断、填空、简答 5 种题型。复制提示词发给任意 AI 并附上你的复习资料，即可生成标准题库。",
         copyPrompt: "复制 AI 提示词",
         promptCopied: "已复制！",
-        copyFormat: "复制 JSON",
-        formatCopied: "已复制！",
-        downloadSkill: "下载 Skill",
+        downloadSkill: "下载 Skill 包 (.zip)",
+        skillInstall: "安装 Skill 包：解压后将 good-review-bank-generator 文件夹放入 ~/.claude/skills/（Claude Code）、~/.agents/skills/（Codex）或项目的 .agents/skills/；也可以直接在 Claude 的 Skills 页面上传 zip。",
         skillDownloaded: "已下载！",
         tip: "支持豆包、DeepSeek、Gemini、ChatGPT 与 Claude",
         supportedTypes: "支持 5 种题型：单选 · 多选 · 判断 · 填空 · 简答"
@@ -317,7 +320,7 @@ export const translations = {
         panelDesc: "将左侧提示词与资料一起发给 AI，生成标准格式的题库。",
         import: "一键导入开刷",
         importDesc: "在“导入”页直接粘贴 AI 回复（自动识别代码块）或拖入 .json 文件。",
-        tipBox: "提示：纯前端运行，题库仅保存在你的本地浏览器中；如需分享题库给同学，直接转发 .json 文件即可。"
+        tipBox: "提示：纯前端运行，题库仅保存在你的本地浏览器中；如需分享题库给同学，点击题库卡片上的分享按钮导出 .json 文件并转发，对方直接导入即可。"
       }
     },
     import: {
@@ -346,6 +349,11 @@ export const translations = {
       btnPractice: "开始复习",
       btnExam: "模拟考试",
       btnDelete: "删除",
+      btnShare: "分享题库",
+      shareExported: "已导出",
+      shareShared: "已分享",
+      shareFailed: "分享失败，请重试",
+      shareEmpty: "这个题库没有可分享的题目",
       deleteConfirmTitle: "确认删除？",
       deleteConfirm: "此操作无法撤销，该题库将被永久移除。",
       setupTitle: "复习设置",

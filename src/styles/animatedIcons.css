@@ -1,0 +1,133 @@
+/* ------------------------------------------------------------------
+ * Animated icons (lucide-animated style), CSS-only.
+ * Each icon component adds "gi-<name>" on its wrapper. The shared hover
+ * delegate (components/icons/iconHoverDelegate.ts) puts "gr-icon-hot" on the
+ * wrapper while the pointer is over the icon's parent control, which starts
+ * the keyframes below. Only transform / opacity animate.
+ * ------------------------------------------------------------------ */
+.gr-anim-icon :is(path, g, line, rect, circle, ellipse, polyline, svg) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gr-anim-icon svg { transform-box: view-box; }
+
+@keyframes gi-nudge-left { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(-3px); } }
+@keyframes gi-nudge-left-sm { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(-2px); } }
+@keyframes gi-nudge-right-sm { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(2px); } }
+@keyframes gi-nudge-down { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(2px); } }
+@keyframes gi-arrow-left-2 { 0% { transform: translateX(0); opacity: 1; } 40% { transform: translateX(-3px); opacity: 1; } 60% { transform: translateX(2px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@keyframes gi-bookmark { 0% { transform: scale(1, 1); } 25% { transform: scale(0.9, 1.3); } 50% { transform: scale(1.1, 0.9); } 75% { transform: scale(0.95, 1.05); } 100% { transform: scale(1, 1); } }
+@keyframes gi-book-open { 0%, 100% { transform: scaleX(1); } 45% { transform: scaleX(0.9); } 75% { transform: scaleX(1.02); } }
+@keyframes gi-blink { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.1); } }
+@keyframes gi-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(5deg); } }
+@keyframes gi-stretch { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
+@keyframes gi-play { 0% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-1px) rotate(-10deg); } 50%, 100% { transform: translateX(0) rotate(0); } }
+@keyframes gi-clip { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2px); } 75% { transform: translateY(0.5px); } }
+@keyframes gi-copy-front { from { transform: translate(-3px, -3px); } to { transform: translate(0, 0); } }
+@keyframes gi-copy-back { from { transform: translate(3px, 3px); } to { transform: translate(0, 0); } }
+@keyframes gi-lift-sm { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes gi-drop-sm { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes gi-blink-eye { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.1); opacity: 0.3; } }
+@keyframes gi-blink-pupil { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.3); opacity: 0.3; } }
+@keyframes gi-pop { from { transform: scale(1); } to { transform: scale(1.05); } }
+@keyframes gi-line-rewrite { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0); opacity: 0.6; } }
+@keyframes gi-wiggle { 0%, 100% { transform: rotate(0) scale(1); } 35% { transform: rotate(-10deg) scale(1.06); } 70% { transform: rotate(6deg) scale(1); } }
+@keyframes gi-wag { 0% { transform: rotate(0); } 15% { transform: rotate(-15deg); } 30% { transform: rotate(15deg); } 45% { transform: rotate(-10deg); } 60% { transform: rotate(10deg); } 75% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
+@keyframes gi-sun { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.25) translateY(-0.5px); } }
+@keyframes gi-hill { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes gi-layers-bottom { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes gi-layers-mid { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes gi-up-sm { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes gi-left-sm { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-1.5px); } }
+@keyframes gi-tile { 0%, 100% { transform: scale(1); } 45% { transform: scale(0.85); } 75% { transform: scale(1.05); } }
+@keyframes gi-pipette { 0%, 100% { transform: rotate(0) translateY(0); } 35% { transform: rotate(-12deg) translateY(-1px); } 70% { transform: rotate(8deg) translateY(0); } }
+@keyframes gi-rotate-back { from { transform: rotate(0); } to { transform: rotate(-50deg); } }
+@keyframes gi-spin-half { from { transform: rotate(0); } to { transform: rotate(180deg); } }
+@keyframes gi-shift-r { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
+@keyframes gi-sparkle { 0%, 100% { transform: translateY(0); fill: none; } 30% { transform: translateY(-1px); fill: currentColor; } 60% { transform: translateY(0); fill: currentColor; } }
+@keyframes gi-twinkle { 0%, 20% { opacity: 1; } 30% { opacity: 0; } 40% { opacity: 1; } 50% { opacity: 0; } 80% { opacity: 0; } 90%, 100% { opacity: 1; } }
+@keyframes gi-square { 0% { transform: scale(1) rotate(0); } 40% { transform: scale(0.88) rotate(-4deg); } 75% { transform: scale(1.04) rotate(0); } 100% { transform: scale(1) rotate(0); } }
+@keyframes gi-lid { from { transform: translateY(0) rotate(0); } to { transform: translateY(-1.5px) rotate(-8deg); } }
+@keyframes gi-can { from { transform: translateY(0); } to { transform: translateY(0.6px); } }
+@keyframes gi-trophy { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-8deg) translateY(-1.5px); } 50% { transform: rotate(8deg) translateY(-1.5px); } 75% { transform: rotate(-4deg) translateY(0); } }
+@keyframes gi-up-2 { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes gi-down-2 { from { transform: translateY(0); } to { transform: translateY(2px); } }
+
+/* Arrow left: shaft slides left, head slides out and fades back in */
+.gi-arrow-left.gr-icon-hot .gi-p1 { animation: gi-nudge-left 0.4s ease-out; }
+.gi-arrow-left.gr-icon-hot .gi-p2 { animation: gi-arrow-left-2 0.5s ease-out; }
+.gi-book-marked.gr-icon-hot .gi-p1 { transform-origin: center top; animation: gi-bookmark 0.6s ease-out; }
+.gi-book-open.gr-icon-hot .gi-p1 { animation: gi-book-open 0.5s ease-in-out; }
+.gi-bot.gr-icon-hot .gi-p1 { animation: gi-blink 0.5s ease-in-out 0.2s; }
+.gi-check.gr-icon-hot .gi-p1 { animation: gi-check-pop 0.4s ease-out; }
+.gi-chevron-down.gr-icon-hot .gi-p1 { animation: gi-nudge-down 0.5s ease-in-out; }
+.gi-chevron-left.gr-icon-hot .gi-p1 { animation: gi-nudge-left-sm 0.5s ease-in-out; }
+.gi-chevron-right.gr-icon-hot .gi-p1 { animation: gi-nudge-right-sm 0.5s ease-in-out; }
+.gi-circle-alert.gr-icon-hot .gi-p1 { animation: gi-shake 0.5s ease-in-out; }
+.gi-circle-alert.gr-icon-hot .gi-p2 { transform-origin: center bottom; animation: gi-stretch 0.4s ease-in-out; }
+.gi-circle-arrow-down.gr-icon-hot .gi-p1 { animation: gi-nudge-down 0.5s ease-in-out; }
+.gi-circle-check-big.gr-icon-hot .gi-p1, .gi-circle-check.gr-icon-hot .gi-p1, .gi-square-check.gr-icon-hot .gi-p1 { animation: gi-check-pop 0.4s ease-out; }
+.gi-circle-help.gr-icon-hot .gi-p1 { animation: gi-shake 0.5s ease-in-out; }
+.gi-circle-play.gr-icon-hot .gi-p1 { animation: gi-play 0.5s ease-out; }
+.gi-circle-x.gr-icon-hot .gi-p1, .gi-x.gr-icon-hot .gi-p1 { animation: gi-x-pop 0.35s ease-out; }
+.gi-circle-x.gr-icon-hot .gi-p2, .gi-x.gr-icon-hot .gi-p2 { animation: gi-x-pop 0.35s ease-out 0.08s backwards; }
+.gi-clipboard.gr-icon-hot .gi-p1 { animation: gi-clip 0.45s ease-out; }
+.gi-copy.gr-icon-hot .gi-p1 { animation: gi-copy-front 0.3s ease-out; }
+.gi-copy.gr-icon-hot .gi-p2 { animation: gi-copy-back 0.3s ease-out; }
+.gi-database.gr-icon-hot .gi-p1 { animation: gi-lift-sm 0.5s ease-in-out; }
+.gi-database.gr-icon-hot .gi-p2 { animation: gi-drop-sm 0.5s ease-in-out 0.06s; }
+.gi-download.gr-icon-hot .gi-p1, .gi-import.gr-icon-hot .gi-p1 { animation: gi-down-2 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.gi-upload.gr-icon-hot .gi-p1 { animation: gi-up-2 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.gi-droplet.gr-icon-hot .gi-p1 { animation: gi-drop-pop 0.5s ease-out; }
+.gi-droplets.gr-icon-hot .gi-p1 { animation: gi-drop-pop 0.5s ease-out 0.06s; }
+.gi-droplets.gr-icon-hot .gi-p2 { animation: gi-drop-pop 0.5s ease-out; }
+.gi-eye.gr-icon-hot .gi-p1 { animation: gi-blink-eye 0.4s ease-in-out; }
+.gi-eye.gr-icon-hot .gi-p2 { animation: gi-blink-pupil 0.4s ease-in-out; }
+.gi-eye-off.gr-icon-hot .gi-p1 { transform-origin: left center; animation: gi-slash-in 0.45s ease-out; }
+.gi-file-text.gr-icon-hot .gi-svg { animation: gi-pop 0.3s ease-out forwards; }
+.gi-file-text .gi-p1, .gi-file-text .gi-p2, .gi-file-text .gi-p3 { transform-origin: left center; }
+.gi-file-text.gr-icon-hot .gi-p1 { animation: gi-line-rewrite 0.7s ease-in-out 0.3s; }
+.gi-file-text.gr-icon-hot .gi-p2 { animation: gi-line-rewrite 0.7s ease-in-out 0.5s; }
+.gi-file-text.gr-icon-hot .gi-p3 { animation: gi-line-rewrite 0.7s ease-in-out 0.7s; }
+.gi-filter.gr-icon-hot .gi-p1 { animation: gi-wiggle 0.5s ease-in-out; }
+.gi-github.gr-icon-hot .gi-p1 { animation: gi-icon-pop 0.4s ease-out; }
+.gi-github.gr-icon-hot .gi-p2 { transform-origin: right center; animation: gi-wag 0.9s ease-in-out 1; }
+.gi-image.gr-icon-hot .gi-p1 { animation: gi-sun 0.5s ease-in-out; }
+.gi-image.gr-icon-hot .gi-p2 { animation: gi-hill 0.5s ease-in-out 0.05s; }
+.gi-languages.gr-icon-hot .gi-p4 { animation: gi-glyph-in 0.4s ease-out 0.04s backwards; }
+.gi-languages.gr-icon-hot .gi-p3 { animation: gi-glyph-in 0.4s ease-out 0.08s backwards; }
+.gi-languages.gr-icon-hot .gi-p2 { animation: gi-glyph-in 0.4s ease-out 0.12s backwards; }
+.gi-languages.gr-icon-hot :is(.gi-p1, .gi-p5, .gi-p6) { animation: gi-glyph-in 0.4s ease-out 0.16s backwards; }
+.gi-layers.gr-icon-hot .gi-p1 { animation: gi-layers-bottom 0.6s ease-in-out; }
+.gi-layers.gr-icon-hot .gi-p2 { animation: gi-layers-mid 0.6s ease-in-out; }
+.gi-layout.gr-icon-hot .gi-p1 { animation: gi-up-sm 0.45s ease-in-out; }
+.gi-layout.gr-icon-hot .gi-p2 { animation: gi-left-sm 0.45s ease-in-out; }
+.gi-layout-dashboard.gr-icon-hot .gi-p1 { animation: gi-tile 0.5s ease-in-out; }
+.gi-layout-dashboard.gr-icon-hot .gi-p2 { animation: gi-tile 0.5s ease-in-out 0.08s; }
+.gi-pipette.gr-icon-hot .gi-p1 { animation: gi-pipette 0.6s ease-in-out; }
+.gi-rotate-c-c-w.gr-icon-hot .gi-svg { animation: gi-rotate-back 0.35s cubic-bezier(0.34, 1.3, 0.64, 1) forwards; }
+.gi-settings.gr-icon-hot .gi-svg { animation: gi-spin-half 0.6s cubic-bezier(0.34, 1.2, 0.64, 1) forwards; }
+.gi-shuffle.gr-icon-hot .gi-p1 { animation: gi-shift-r 0.5s ease-in-out; }
+.gi-sparkles.gr-icon-hot .gi-p1 { animation: gi-sparkle 1s ease-out; }
+.gi-sparkles.gr-icon-hot .gi-p2 { animation: gi-twinkle 2s ease-in-out 1s; }
+.gi-square.gr-icon-hot .gi-p1 { animation: gi-square 0.45s ease-out; }
+.gi-trash2.gr-icon-hot .gi-p1 { transform-origin: left center; animation: gi-lid 0.25s ease-out forwards; }
+.gi-trash2.gr-icon-hot .gi-p2 { animation: gi-can 0.3s ease-in-out forwards; }
+.gi-triangle-alert.gr-icon-hot .gi-p1 { transform-origin: center 70%; animation: gi-shake 0.5s ease-in-out; }
+.gi-trophy.gr-icon-hot .gi-p1 { transform-origin: center bottom; animation: gi-trophy 0.6s ease-in-out; }
+
+
+/* Transform/opacity stand-ins for the old stroke-dash redraws (cheaper inside liquid glass). */
+@keyframes gi-check-pop { 0% { transform: scale(0.55); opacity: 0.35; } 65% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes gi-x-pop { 0% { transform: scale(0.6) rotate(-18deg); opacity: 0.35; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes gi-drop-pop { 0% { transform: translateY(-2px) scale(0.72); opacity: 0.35; } 70% { transform: translateY(0) scale(1.06); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes gi-slash-in { 0% { transform: scaleX(0.15); opacity: 0.2; } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes gi-icon-pop { 0% { transform: scale(0.86); opacity: 0.45; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes gi-glyph-in { 0% { transform: translateY(1.5px) scale(0.8); opacity: 0.25; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+
+@keyframes gi-share2 { 0%, 100% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(1.5px, -1.5px) rotate(-8deg); } 70% { transform: translate(0.5px, -0.5px) rotate(3deg); } }
+.gi-share2.gr-icon-hot .gi-p1 { animation: gi-share2 0.5s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-anim-icon *, .gr-anim-icon svg { animation: none !important; }
+}

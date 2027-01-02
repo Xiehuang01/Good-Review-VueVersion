@@ -113,7 +113,13 @@ export function useBankStore() {
   // 方法
   const addBank = (newBank: QuestionBank): boolean => {
     const previous = banks.value
-    banks.value = [newBank, ...previous]
+    const names = new Set(previous.map((bank) => bank.name))
+    let name = newBank.name
+    for (let suffix = 2; names.has(name); suffix++) {
+      name = newBank.name + ' (' + suffix + ')'
+    }
+    const bankToAdd = name === newBank.name ? newBank : { ...newBank, name }
+    banks.value = [bankToAdd, ...previous]
     if (!saveBanks()) {
       banks.value = previous
       return false

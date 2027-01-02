@@ -26,7 +26,7 @@
             yChannelSelector="G"
             result="displaced"
           />
-          <feColorMatrix in="displaced" type="saturate" :values="specularSaturation" result="displaced_sat" />
+          <feColorMatrix in="displaced" type="saturate" :values="String(specularSaturation)" result="displaced_sat" />
           <feImage :href="maps.specular" x="0" y="0" :width="maps.width" :height="maps.height" result="spec_layer" />
           <feComposite in="displaced_sat" in2="spec_layer" operator="in" result="spec_masked" />
           <feComponentTransfer in="spec_layer" result="spec_faded">
