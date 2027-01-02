@@ -5,14 +5,14 @@
         {{ t('guide.title') }} <br class="sm:hidden" />
         <span :class="hasPhotoBg ? 'text-brand-300' : 'text-brand-600'">{{ t('guide.titleHighlight') }}</span>
       </h1>
-      <p class="text-lg text-slate-600/90 max-w-none mx-auto leading-relaxed px-4 font-medium sm:whitespace-nowrap">
+      <p class="text-lg text-slate-600/90 max-w-none mx-auto leading-relaxed px-4 font-medium lg:whitespace-nowrap">
         {{ t('guide.subtitle') }}
       </p>
     </div>
 
-    <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
+    <div class="guide-grid grid md:grid-cols-2 gap-6 sm:gap-8">
       <!-- Step 1: AI Prompt & 5-Type JSON Format -->
-      <div class="relative group">
+      <div class="guide-column relative group max-lg:min-w-0">
         <LiquidGlass
           :radius="32"
           :thickness="76"
@@ -43,7 +43,7 @@
 
           <div
             :class="[
-              'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold mb-5 w-fit',
+              'guide-types inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold mb-5 w-fit',
               hasPhotoBg
                 ? 'bg-white/[0.12] border-white/20 text-brand-100'
                 : 'bg-brand-50/70 border-brand-200/60 text-brand-700'
@@ -57,7 +57,7 @@
               <div class="absolute top-2.5 right-2.5">
                 <div class="bg-white/10 border border-white/15 text-[10px] text-sky-200 font-bold px-2 py-0.5 rounded-md tracking-wider">JSON</div>
               </div>
-              <pre class="text-sky-200 font-mono text-[11px] leading-relaxed overflow-x-auto custom-scrollbar m-0"><code>{{ jsonPreview }}</code></pre>
+              <pre class="guide-json-preview text-sky-200 font-mono text-[11px] leading-relaxed overflow-x-auto custom-scrollbar m-0"><code>{{ jsonPreview }}</code></pre>
             </div>
 
             <!-- Primary CTA + Skill download -->
@@ -75,7 +75,7 @@
               <button
                 type="button"
                 @click="handleDownloadSkill"
-                class="w-full py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
+                class="w-full py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2"
               >
                 <CheckCircle2 v-if="downloadedSkill" :size="17" class="shrink-0" />
                 <Download v-else :size="17" class="shrink-0" />
@@ -84,7 +84,7 @@
               <p
                 data-testid="skill-install-hint"
                 :class="[
-                  'text-xs leading-relaxed font-medium text-center',
+                  'mobile-break-text text-xs leading-relaxed font-medium text-center',
                   hasPhotoBg ? 'text-white' : 'text-slate-600'
                 ]"
               >
@@ -101,7 +101,7 @@
       </div>
 
       <!-- Step 2: 3 Steps to Start -->
-      <div class="relative group">
+      <div class="guide-column relative group max-lg:min-w-0">
         <LiquidGlass
           :radius="32"
           :thickness="76"
@@ -192,18 +192,12 @@
 
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
-import { strToU8, zipSync, type Zippable } from 'fflate'
 import { Clipboard, CheckCircle2, Sparkles, ArrowDownCircle, Database, Download } from '@/components/icons'
 import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'
 import { useAppearance } from '../composables/useAppearance'
 import { buildAIPrompt } from '@/utils/questionParser'
 const skillFolder = 'good-review-bank-generator'
-const skillFiles = import.meta.glob<string>(
-  ['../../.agents/skills/good-review-bank-generator/**/*', '!../../.agents/skills/good-review-bank-generator/**/.DS_Store'],
-  { query: '?raw', import: 'default', eager: true }
-)
-
 const { t, language } = useLanguage()
 const { hasPhotoBg } = useAppearance()
 const copiedPrompt = ref(false)
@@ -265,25 +259,15 @@ const handleCopyPrompt = async () => {
   }, 2000)
 }
 
-const handleDownloadSkill = () => {
-  const marker = '/' + skillFolder + '/'
-  const files: Zippable = {}
-  const paths = Object.keys(skillFiles).sort((a, b) => {
-    const aMain = a.endsWith(marker + 'SKILL.md')
-    const bMain = b.endsWith(marker + 'SKILL.md')
-    if (aMain !== bMain) return aMain ? -1 : 1
-    return a.localeCompare(b)
-  })
-  for (const path of paths) {
-    const relativePath = path.slice(path.indexOf(marker) + marker.length)
-    files[skillFolder + '/' + relativePath] = strToU8(skillFiles[path])
+const handleDownloadSkill = async () => {
+  let archive: Uint8Array<ArrayBuffer>
+  try {
+    const { createSkillArchive } = await import('@/utils/skillArchive')
+    archive = new Uint8Array(createSkillArchive(skillFolder))
+  } catch (e) {
+    console.error('Failed to create skill archive:', e)
+    return
   }
-  const archive = zipSync(files, {
-    level: 6,
-    mtime: new Date(),
-    os: 3,
-    attrs: 0o100644 << 16
-  })
   const blob = new Blob([archive], { type: 'application/zip' })
   const url = URL.createObjectURL(blob)
   let link: HTMLAnchorElement | null = null

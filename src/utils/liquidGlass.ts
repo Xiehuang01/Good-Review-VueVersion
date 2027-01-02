@@ -104,6 +104,18 @@ export function generateDisplacementMap(
   const S = profile.length
   for (let y1 = 0; y1 < h; y1++) {
     for (let x1 = 0; x1 < w; x1++) {
+      if (x1 >= r && x1 < w - r) {
+        if (y1 >= r && y1 < h - r) {
+          x1 = w - r - 1
+          continue
+        }
+        const edgeY = y1 < r ? y1 - r : y1 - r - hB
+        const edgeSq = edgeY * edgeY
+        if (edgeSq !== 0 && (edgeSq > r1Sq || edgeSq < rBSq)) {
+          x1 = w - r - 1
+          continue
+        }
+      }
       const x = x1 < r ? x1 - r : x1 >= w - r ? x1 - r - wB : 0
       const y = y1 < r ? y1 - r : y1 >= h - r ? y1 - r - hB : 0
       const dSq = x * x + y * y
@@ -140,6 +152,18 @@ export function generateSpecularMap(w: number, h: number, radius: number, bezelW
   const sv = [Math.cos(angle), Math.sin(angle)]
   for (let y1 = 0; y1 < h; y1++) {
     for (let x1 = 0; x1 < w; x1++) {
+      if (x1 >= r && x1 < w - r) {
+        if (y1 >= r && y1 < h - r) {
+          x1 = w - r - 1
+          continue
+        }
+        const edgeY = y1 < r ? y1 - r : y1 - r - hB
+        const edgeSq = edgeY * edgeY
+        if (edgeSq !== 0 && (edgeSq > r1Sq || edgeSq < rBSq)) {
+          x1 = w - r - 1
+          continue
+        }
+      }
       const x = x1 < r ? x1 - r : x1 >= w - r ? x1 - r - wB : 0
       const y = y1 < r ? y1 - r : y1 >= h - r ? y1 - r - hB : 0
       const dSq = x * x + y * y

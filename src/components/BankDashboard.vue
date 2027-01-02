@@ -42,7 +42,7 @@
         :specular-opacity="0.75"
         :specular-saturation="5.5"
         tint="rgba(255, 255, 255, 0.36)"
-        class="p-6 flex flex-col h-full group transition-transform duration-300 hover:-translate-y-1 overflow-hidden"
+        class="bank-card p-6 flex flex-col h-full group overflow-hidden"
       >
         <!-- Glossy shine effect -->
         <div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
@@ -79,7 +79,7 @@
               @click.stop="handleShare(bank)"
               :disabled="sharingIds.includes(bank.id)"
               :class="[
-                'p-2 rounded-xl transition-all border border-transparent active:scale-95 disabled:opacity-50',
+                'mobile-touch-icon p-2 rounded-xl transition-all border border-transparent active:scale-95 disabled:opacity-50',
                 hasPhotoBg
                   ? 'text-white/80 hover:text-white hover:bg-white/15 hover:border-white/25'
                   : 'text-slate-500 hover:text-brand-600 hover:bg-white/70 hover:border-brand-200/60'
@@ -93,7 +93,7 @@
               type="button"
               @click.stop="emit('delete', bank.id)"
               :class="[
-                'p-2 rounded-xl transition-all border border-transparent active:scale-95',
+                'mobile-touch-icon p-2 rounded-xl transition-all border border-transparent active:scale-95',
                 hasPhotoBg
                   ? 'text-white/60 hover:text-rose-300 hover:bg-rose-500/20 hover:border-rose-300/30'
                   : 'text-slate-400 hover:text-red-600 hover:bg-red-50/70 hover:border-red-200/60'
@@ -107,7 +107,7 @@
 
           <h3
             :class="[
-              'text-xl font-bold line-clamp-2 mb-3 leading-snug transition-colors',
+              'bank-card__title text-xl font-bold line-clamp-2 mb-3 leading-snug transition-colors',
               hasPhotoBg
                 ? 'text-white group-hover:text-brand-200'
                 : 'text-slate-800 group-hover:text-brand-700'
@@ -117,7 +117,7 @@
             {{ bank.name }}
           </h3>
 
-          <div class="flex items-center text-sm font-medium mb-6">
+          <div class="bank-card__meta flex items-center text-sm font-medium mb-6">
             <div
               :class="[
                 'flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border',
@@ -180,7 +180,7 @@
     <Teleport to="body">
       <div
         v-if="configBank"
-        class="fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4"
+        class="mobile-modal-overlay fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4"
         @click="configBank = null"
       >
         <div
@@ -200,7 +200,7 @@
           :tint="hasPhotoBg ? 'rgba(14, 18, 28, 0.58)' : 'rgba(255, 255, 255, 0.68)'"
           :class="[
             hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800',
-            'lg-keep-tint p-6 sm:p-8 max-w-md w-full relative flex flex-col max-h-[90vh] animate-glass-in'
+            'mobile-modal lg-keep-tint p-6 sm:p-8 max-w-md w-full relative flex flex-col max-h-[90vh] animate-glass-in'
           ]"
           @click.stop
         >
@@ -225,7 +225,7 @@
               type="button"
               @click="configBank = null"
               :class="[
-                'p-2 rounded-full transition-colors',
+                'mobile-touch-icon mobile-close p-2 rounded-full transition-colors',
                 hasPhotoBg
                   ? 'hover:bg-white/15 text-white/65 hover:text-white'
                   : 'hover:bg-slate-900/[0.08] text-slate-400 hover:text-slate-600'
@@ -250,7 +250,7 @@
               type="button"
               @click="toggleAll"
               :class="[
-                'text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 transition-colors',
+                'mobile-select-all text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 transition-colors',
                 hasPhotoBg
                   ? 'text-brand-300 hover:text-brand-200'
                   : 'text-brand-600 hover:text-brand-700'

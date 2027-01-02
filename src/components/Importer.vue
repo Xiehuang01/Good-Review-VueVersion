@@ -8,7 +8,8 @@
     </div>
 
     <!-- The Monster Container -->
-    <div class="relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center">
+    <div :class="['import-monster relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center',
+      isShaking ? 'import-monster--shake' : isEating ? 'import-monster--chew' : isFinished ? '' : 'import-monster--idle']">
 
       <!-- Success Message (Burp) -->
       <div v-if="isFinished" class="absolute -top-20 z-50 animate-bounce flex flex-col items-center">
@@ -48,17 +49,12 @@
         :specular-saturation="5.5"
         :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.24)' : 'rgba(255, 255, 255, 0.38)'"
         :class="[
-          'relative w-full h-full flex flex-col items-center p-7 sm:p-8 transition-all duration-300',
-          isShaking
-            ? 'animate-shake'
-            : isEating
-              ? 'animate-chew'
-              : 'animate-wobble-slow hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]',
-          isFinished ? 'animate-swallow' : ''
+          'relative w-full h-full flex flex-col items-center p-7 sm:p-8',
+          isFinished ? 'import-monster--swallowed' : ''
         ]"
       >
         <!-- Antenna / Name Input -->
-        <div class="absolute -top-6 w-full flex justify-center z-20">
+        <div class="import-antenna-wrap absolute -top-6 w-full flex justify-center z-20">
           <LiquidGlass
             radius="pill"
             :thickness="56"
@@ -67,7 +63,7 @@
             :specular-opacity="0.72"
             :specular-saturation="5"
             :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.44)' : 'rgba(255, 255, 255, 0.68)'"
-            class="lg-keep-tint px-4 py-2 flex items-center gap-2 transform hover:-translate-y-1 transition-transform"
+            class="import-antenna lg-keep-tint px-4 py-2 flex items-center gap-2"
           >
             <Sparkles :size="14" :class="hasPhotoBg ? 'text-brand-300 shrink-0' : 'text-brand-500 shrink-0'" />
             <input
@@ -76,7 +72,7 @@
               :placeholder="t('import.namePlaceholder')"
               :disabled="isEating || isFinished"
               :class="[
-                'bg-transparent border-none outline-none text-sm font-bold w-40 sm:w-44 text-center',
+                'import-name bg-transparent border-none outline-none text-sm font-bold w-40 sm:w-44 text-center',
                 hasPhotoBg
                   ? 'text-white placeholder:text-white/60'
                   : 'text-slate-700 placeholder:text-slate-400'
@@ -86,7 +82,7 @@
         </div>
 
         <!-- Eyes -->
-        <div class="flex gap-8 mb-6 mt-4 z-20">
+        <div class="import-eyes flex gap-8 mb-6 mt-4 z-20">
           <div
             :class="[
               'w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center relative overflow-hidden transition-all',
@@ -167,7 +163,7 @@
             <div
               v-if="!jsonText && !isDragOver"
               :class="[
-                'absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-6 text-center',
+                'import-hint absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-6 text-center',
                 hasPhotoBg ? 'text-white/65' : 'text-slate-500/70'
               ]"
             >
@@ -190,7 +186,7 @@
         <!-- Glass Hands (Decoration) -->
         <div
           :class="[
-            'absolute -left-3.5 top-1/2 w-7 h-12 rounded-l-2xl -rotate-12 backdrop-blur-md border pointer-events-none',
+            'import-hand import-hand--left absolute -left-3.5 top-1/2 w-7 h-12 rounded-l-2xl -rotate-12 backdrop-blur-md border pointer-events-none',
             hasPhotoBg
               ? 'bg-white/[0.18] border-white/35 shadow-lg shadow-black/20'
               : 'bg-white/55 border-white/80 shadow-md shadow-slate-900/10'
@@ -198,7 +194,7 @@
         ></div>
         <div
           :class="[
-            'absolute -right-3.5 top-1/2 w-7 h-12 rounded-r-2xl rotate-12 backdrop-blur-md border pointer-events-none',
+            'import-hand import-hand--right absolute -right-3.5 top-1/2 w-7 h-12 rounded-r-2xl rotate-12 backdrop-blur-md border pointer-events-none',
             hasPhotoBg
               ? 'bg-white/[0.18] border-white/35 shadow-lg shadow-black/20'
               : 'bg-white/55 border-white/80 shadow-md shadow-slate-900/10'
@@ -236,7 +232,7 @@
           :specular-saturation="5"
           :tint="hasPhotoBg ? 'rgba(225, 29, 72, 0.38)' : 'rgba(255, 241, 242, 0.88)'"
           :class="[
-            'lg-keep-tint absolute right-2 sm:-right-8 top-14 sm:top-1/3 p-3.5 text-xs font-bold max-w-[200px] animate-fade-in z-50 border flex items-start gap-2',
+            'import-error lg-keep-tint absolute right-2 sm:-right-8 top-14 sm:top-1/3 p-3.5 text-xs font-bold max-w-[200px] animate-fade-in z-50 border flex items-start gap-2',
             hasPhotoBg
               ? 'text-rose-100 border-rose-300/45'
               : 'text-rose-700 border-rose-300/75'
@@ -365,25 +361,41 @@ const clearAllTimers = () => {
 }
 
 // Eye tracking logic
+let eyeResizeObserver: ResizeObserver | null = null
+const eyeReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+let eyeFrame = 0
+let pointerX = 0
+let pointerY = 0
+let eyeBounds: DOMRect | null = null
+const invalidateEyeBounds = () => { eyeBounds = null }
+
 const handleMouseMove = (e: MouseEvent) => {
-  if (!containerRef.value) return
-  
-  const rect = containerRef.value.getBoundingClientRect()
+  if (!containerRef.value || document.hidden) return
+  if (eyeReducedMotion.matches) return
+  pointerX = e.clientX
+  pointerY = e.clientY
+  if (!eyeFrame) eyeFrame = requestAnimationFrame(updateEyes)
+}
+
+const updateEyes = () => {
+  eyeFrame = 0
+  if (!containerRef.value || document.hidden) return
+  if (!eyeBounds) eyeBounds = containerRef.value.getBoundingClientRect()
+  const rect = eyeBounds
   const centerX = rect.left + rect.width / 2
   const centerY = rect.top + 100 // approximate eye level
   
-  const dx = e.clientX - centerX
-  const dy = e.clientY - centerY
+  const dx = pointerX - centerX
+  const dy = pointerY - centerY
   
   // Limit movement radius
   const maxMove = 10
   const angle = Math.atan2(dy, dx)
   const dist = Math.min(Math.sqrt(dx * dx + dy * dy) / 20, maxMove)
   
-  pupilPos.value = {
-    x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist
-  }
+  const x = Math.round(Math.cos(angle) * dist * 10) / 10
+  const y = Math.round(Math.sin(angle) * dist * 10) / 10
+  if (x !== pupilPos.value.x || y !== pupilPos.value.y) pupilPos.value = { x, y }
 }
 
 const resolveBankName = (parsed: ParsedBankPayload, fileName?: string): string => {
@@ -532,11 +544,23 @@ const shakeMonster = () => {
 }
 
 onMounted(() => {
-  window.addEventListener('mousemove', handleMouseMove)
+  window.addEventListener('mousemove', handleMouseMove, { passive: true })
+  window.addEventListener('scroll', invalidateEyeBounds, { passive: true, capture: true })
+  window.addEventListener('resize', invalidateEyeBounds, { passive: true })
+  if (containerRef.value && typeof ResizeObserver !== 'undefined') {
+    eyeResizeObserver = new ResizeObserver(invalidateEyeBounds)
+    eyeResizeObserver.observe(containerRef.value)
+  }
 })
+
+
 
 onUnmounted(() => {
   window.removeEventListener('mousemove', handleMouseMove)
+  window.removeEventListener('scroll', invalidateEyeBounds, true)
+  window.removeEventListener('resize', invalidateEyeBounds)
+  eyeResizeObserver?.disconnect()
+  cancelAnimationFrame(eyeFrame)
   clearAllTimers()
 })
 </script>

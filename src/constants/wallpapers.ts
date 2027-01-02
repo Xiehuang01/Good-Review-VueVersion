@@ -25,11 +25,57 @@ export const WALLPAPERS: Wallpaper[] = [
   { file: 'dramatic-coastal-sunset.jpg', title: 'Dramatic sunset over the sea', author: 'James Harris', source: 'https://commons.wikimedia.org/wiki/File:Sunset_sea_and_sky_(Unsplash).jpg' },
 ]
 
-export const wallpaperUrl = (w: Wallpaper) => `${import.meta.env.BASE_URL}images/wallpapers/${w.file}`
+export type WallpaperFormat = 'avif' | 'webp' | 'jpg'
+export interface WallpaperBoot {
+  index: number | null
+  initialUrl: string | null
+  size: 'mobile' | 'desktop'
+  format: WallpaperFormat
+}
+
+export const wallpaperBoot = (): WallpaperBoot | undefined =>
+  (window as Window & { __grWallpaper?: WallpaperBoot }).__grWallpaper
+
+export const MOBILE_WALLPAPER_QUERY = '(max-width: 1023.98px)'
+
+export function wallpaperCandidate(w: Wallpaper, format?: WallpaperFormat): string {
+  const f = format ?? wallpaperBoot()?.format ?? 'jpg'
+  const base = import.meta.env.BASE_URL + 'images/wallpapers/'
+  if (f === 'jpg') return base + w.file
+  const size = window.matchMedia(MOBILE_WALLPAPER_QUERY).matches ? 'mobile' : 'desktop'
+  return base + 'optimized/' + w.file.slice(0, -4) + '-' + size + '.' + f
+}
+
+export const wallpaperUrl = (w: Wallpaper) => wallpaperCandidate(w)
+
+/** Keep a single preload link for the selected wallpaper. */
+export function preloadWallpaper(url: string) {
+  const previous = document.getElementById('current-wallpaper-preload')
+  if (previous?.getAttribute('href') === url) return
+  previous?.remove()
+  const link = document.createElement('link')
+  link.id = 'current-wallpaper-preload'
+  link.rel = 'preload'
+  link.as = 'image'
+  link.href = url
+  link.setAttribute('fetchpriority', 'high')
+  if (url.endsWith('.avif')) link.type = 'image/avif'
+  else if (url.endsWith('.webp')) link.type = 'image/webp'
+  document.head.appendChild(link)
+}
+
+export function wallpaperCss(url: string): string {
+  const quoted = '"' + url + '"'
+  if (url.includes('/images/wallpapers/optimized/') && typeof CSS !== 'undefined' &&
+      CSS.supports('background-image', 'image-set(url("x.webp") 1x)')) {
+    return 'image-set(url(' + quoted + ') 1x)'
+  }
+  return 'url(' + quoted + ')'
+}
 
 export function randomWallpaperIndex(exclude = -1): number {
   if (WALLPAPERS.length < 2) return 0
-  let i = exclude
-  while (i === exclude) i = Math.floor(Math.random() * WALLPAPERS.length)
-  return i
+  if (exclude < 0 || exclude >= WALLPAPERS.length) return Math.floor(Math.random() * WALLPAPERS.length)
+  const i = Math.floor(Math.random() * (WALLPAPERS.length - 1))
+  return i >= exclude ? i + 1 : i
 }

@@ -2,10 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
 // 导入视图组件
-import HomeView from '@/views/HomeView.vue'
-import ImportView from '@/views/ImportView.vue'
-import DashboardView from '@/views/DashboardView.vue'
-import QuizView from '@/views/QuizView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -17,7 +13,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'Home',
-    component: HomeView,
+    component: () => import('@/views/HomeView.vue'),
     meta: {
       titleKey: 'router.home'
     }
@@ -25,7 +21,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/import',
     name: 'Import',
-    component: ImportView,
+    component: () => import('@/views/ImportView.vue'),
     meta: {
       titleKey: 'router.import'
     }
@@ -33,7 +29,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/dashboard',
     name: 'Dashboard',
-    component: DashboardView,
+    component: () => import('@/views/DashboardView.vue'),
     meta: {
       titleKey: 'router.dashboard'
     }
@@ -41,7 +37,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/quiz/:bankId',
     name: 'Quiz',
-    component: QuizView,
+    component: () => import('@/views/QuizView.vue'),
     meta: {
       titleKey: 'router.quiz'
     },
@@ -50,7 +46,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/exam/:bankId',
     name: 'Exam',
-    component: QuizView,
+    component: () => import('@/views/QuizView.vue'),
     meta: {
       titleKey: 'router.exam'
     },

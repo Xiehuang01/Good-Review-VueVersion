@@ -26,7 +26,7 @@
             yChannelSelector="G"
             result="displaced"
           />
-          <feColorMatrix in="displaced" type="saturate" :values="String(specularSaturation)" result="displaced_sat" />
+          <feColorMatrix in="displaced" type="saturate" :values="String(renderSaturation)" result="displaced_sat" />
           <feImage :href="maps.specular" x="0" y="0" :width="maps.width" :height="maps.height" result="spec_layer" />
           <feComposite in="displaced_sat" in2="spec_layer" operator="in" result="spec_masked" />
           <feComponentTransfer in="spec_layer" result="spec_faded">
@@ -39,7 +39,7 @@
     </svg>
 
     <!-- Backdrop layer: SVG refraction in Chromium, blur+saturate elsewhere -->
-    <span class="liquid-glass__backdrop" aria-hidden="true" />
+    <span class="liquid-glass__backdrop" :class="{ 'liquid-glass__backdrop--offscreen': !nearViewport }" aria-hidden="true" />
     <!-- Tint + inner glow + rim highlight -->
     <span class="liquid-glass__tint" aria-hidden="true" />
 
@@ -49,6 +49,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue'
+import { visibilityCallbacks, observer } from '../utils/glassVisibility'
 import { buildGlassMaps, glassBlurPx, supportsSvgBackdrop, type GlassFilterMaps, type SurfaceKind } from '../utils/liquidGlass'
 
 const props = withDefaults(
@@ -104,7 +105,19 @@ const maps = shallowRef<GlassFilterMaps | null>(null)
 const svgMode = ref(false)
 const filterId = `liquid-glass-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
-const svgBlur = computed(() => +(glassBlurPx.value * 0.1 * props.blur).toFixed(2))
+const smallScreenQuery = window.matchMedia('(max-width: 1023.98px)')
+const smallScreen = ref(smallScreenQuery.matches)
+const syncScreen = () => { smallScreen.value = smallScreenQuery.matches }
+const nearViewport = ref(true)
+const inSettings = ref(false)
+
+const svgBlur = computed(() => {
+  const base = glassBlurPx.value * 0.1 * props.blur
+  if (!smallScreen.value) return +base.toFixed(2)
+  // Keep mobile settings readable with a single blur pass inside the refraction filter.
+  return +(inSettings.value ? Math.max(base * 0.75, 3) : base * 0.75).toFixed(2)
+})
+const renderSaturation = computed(() => smallScreen.value ? +(props.specularSaturation * 0.8).toFixed(2) : props.specularSaturation)
 
 const radiusPx = computed(() =>
   props.radius === 'pill' ? Math.max(1, Math.floor(size.value.h / 2)) : props.radius,
@@ -125,12 +138,16 @@ function el(): HTMLElement | null {
 }
 
 let raf = 0
+let lastRebuild = ''
 function rebuild() {
   if (!svgMode.value) {
     maps.value = null
     return
   }
   const { w, h } = size.value
+  const key = [w, h, radiusPx.value, props.thickness, props.bezel, props.ior, props.scaleRatio, props.surface].join('|')
+  if (maps.value && key === lastRebuild) return
+  lastRebuild = key
   maps.value = buildGlassMaps({
     width: w,
     height: h,
@@ -144,8 +161,13 @@ function rebuild() {
 }
 function scheduleRebuild() {
   cancelAnimationFrame(raf)
+  if (!nearViewport.value) return
   raf = requestAnimationFrame(rebuild)
 }
+
+watch(nearViewport, (visible) => {
+  if (visible) scheduleRebuild()
+})
 
 function updateSvgMode(force: boolean) {
   const next = !force && supportsSvgBackdrop()
@@ -158,9 +180,13 @@ function updateSvgMode(force: boolean) {
 
 let ro: ResizeObserver | null = null
 onMounted(() => {
+  smallScreenQuery.addEventListener('change', syncScreen)
   updateSvgMode(props.forceFallback)
   const node = el()
   if (!node) return
+  inSettings.value = !!node.closest('.settings-dropdown')
+  visibilityCallbacks.set(node, (visible) => { nearViewport.value = visible })
+  observer()?.observe(node)
   const measure = () => {
     const w = node.offsetWidth
     const h = node.offsetHeight
@@ -183,5 +209,11 @@ watch(
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   ro?.disconnect()
+  smallScreenQuery.removeEventListener('change', syncScreen)
+  const node = el()
+  if (node) {
+    observer()?.unobserve(node)
+    visibilityCallbacks.delete(node)
+  }
 })
 </script>
