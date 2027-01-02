@@ -60,7 +60,7 @@
       :specular-opacity="0.76"
       :specular-saturation="5.5"
       :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.45)'"
-      class="relative z-10 w-full p-8 sm:p-12 text-center"
+      class="quiz-result relative z-10 w-full p-8 sm:p-12 text-center"
     >
 
        <div :class="[
@@ -82,7 +82,7 @@
        <div :class="['grid gap-4 mb-10', results.unanswered > 0 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2']">
           <div
             :class="[
-              'p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
               hasPhotoBg ? 'bg-sage-500/20 border-sage-400/35' : 'bg-sage-50/85 border-sage-200/80'
             ]"
           >
@@ -95,7 +95,7 @@
           </div>
           <div
             :class="[
-              'p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
               hasPhotoBg ? 'bg-red-500/20 border-red-400/35' : 'bg-red-50/85 border-red-200/80'
             ]"
           >
@@ -109,7 +109,7 @@
           <div
             v-if="results.unanswered > 0"
             :class="[
-              'p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
               hasPhotoBg ? 'bg-white/[0.12] border-white/20' : 'bg-slate-100/75 border-slate-200/80'
             ]"
           >
@@ -162,7 +162,7 @@
         :specular-opacity="0.75"
         :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.28)' : 'rgba(255, 255, 255, 0.55)'"
         :class="[
-          'lg-keep-tint group inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
+          'quiz-exit lg-keep-tint group inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
           hasPhotoBg ? 'text-white/95 hover:text-white' : 'text-slate-700 hover:text-brand-700'
         ]"
         @click="emit('exit')"
@@ -214,7 +214,7 @@
       :specular-opacity="0.76"
       :specular-saturation="5.5"
       :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.45)'"
-      class="p-6 md:p-10 flex-1 flex flex-col relative overflow-hidden"
+      class="quiz-card p-6 md:p-10 flex-1 flex flex-col relative overflow-hidden"
     >
 
       <div class="mb-8 relative z-10">
@@ -232,7 +232,7 @@
           <button
             @click="copyQuestion"
             :class="[
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm backdrop-blur-md transition-all active:scale-95',
+              'mobile-touch-icon quiz-copy flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm backdrop-blur-md transition-all active:scale-95',
               hasPhotoBg
                 ? 'bg-white/[0.12] hover:bg-white/20 text-white/90 hover:text-white border-white/20'
                 : 'bg-white/70 hover:bg-white/95 text-slate-600 hover:text-slate-900 border-slate-200/70'
@@ -296,7 +296,7 @@
         <!-- Fill-in-the-Blank Input -->
         <div v-else-if="isFillBlank" class="space-y-4">
           <div v-if="currentBlankCount > 1" class="space-y-3">
-            <div :class="['text-sm font-medium mb-3 flex items-center justify-between', hasPhotoBg ? 'text-white/80' : 'text-slate-600']">
+            <div :class="['quiz-blank-heading text-sm font-medium mb-3 flex items-center justify-between', hasPhotoBg ? 'text-white/80' : 'text-slate-600']">
               <span>{{ t('quiz.blankPromptPrefix') }} {{ currentBlankCount }} {{ t('quiz.blankPromptSuffix') }}</span>
               <span :class="['text-xs flex items-center gap-1', hasPhotoBg ? 'text-white/60' : 'text-slate-400']">
                 <span>↑↓</span>
@@ -312,7 +312,7 @@
               <input
                 :ref="(el) => setBlankInputRef(index, el)"
                 :class="[
-                  'flex-1 p-4 rounded-2xl border-2 outline-none focus:ring-0 backdrop-blur-md transition-all text-lg font-medium',
+                  'quiz-blank-input flex-1 p-4 rounded-2xl border-2 outline-none focus:ring-0 backdrop-blur-md transition-all text-lg font-medium',
                   revealed[currentIdx]
                     ? isBlankCorrect(index)
                       ? (hasPhotoBg ? 'border-sage-400/80 bg-sage-500/[0.22] text-white' : 'border-sage-400 bg-sage-50/80 text-sage-900')
@@ -398,7 +398,7 @@
       <div
         v-if="revealed[currentIdx] && isShortAnswer"
         :class="[
-          'mt-auto mb-6 p-5 sm:p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md space-y-4',
+          'quiz-feedback mt-auto mb-6 p-5 sm:p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md space-y-4',
           selfEvaluations[currentIdx] === 'correct'
             ? (hasPhotoBg ? 'bg-sage-500/20 border-sage-400/40 text-white' : 'bg-sage-50/75 border-sage-200/80 text-sage-900')
             : selfEvaluations[currentIdx] === 'wrong'
@@ -456,7 +456,7 @@
           ]"
         >
           <span class="text-sm font-bold opacity-90">{{ t('quiz.selfEvalPrompt') }}</span>
-          <div class="flex items-center gap-2.5">
+          <div class="quiz-self-eval flex items-center gap-2.5">
             <button
               @click="setSelfEvaluation('correct')"
               :class="[
@@ -493,7 +493,7 @@
       <div
         v-else-if="revealed[currentIdx]"
         :class="[
-          'mt-auto mb-6 p-5 sm:p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md space-y-4',
+          'quiz-feedback mt-auto mb-6 p-5 sm:p-6 rounded-3xl border flex flex-col items-start relative z-10 animate-scale-in backdrop-blur-md space-y-4',
           isCurrentUngradable
             ? (hasPhotoBg ? 'bg-white/10 border-white/20 text-white' : 'bg-slate-100/70 border-slate-200/80 text-slate-800')
             : isCurrentCorrect
@@ -561,7 +561,7 @@
       <!-- Controls -->
       <div
         :class="[
-          'mt-auto pt-6 border-t flex items-center justify-between gap-3 relative z-10',
+          'quiz-controls mt-auto pt-6 border-t flex items-center justify-between gap-3 relative z-10',
           hasPhotoBg ? 'border-white/20' : 'border-slate-200/70'
         ]"
       >
@@ -599,7 +599,7 @@
          <button
            @click="nextQuestion"
            :class="[
-             'flex items-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex-shrink-0',
+             'quiz-next flex items-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex-shrink-0',
              hasPhotoBg
                ? 'bg-brand-500 hover:bg-brand-400 text-white shadow-lg shadow-brand-500/25 ring-1 ring-inset ring-white/20'
                : 'bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/15 ring-1 ring-inset ring-white/10'
@@ -670,7 +670,7 @@
         <button
           @click="showAIAnswer = false"
           :class="[
-            'ml-auto w-9 h-9 rounded-full flex items-center justify-center transition-colors',
+            'mobile-touch-icon ml-auto w-9 h-9 rounded-full flex items-center justify-center transition-colors',
             hasPhotoBg
               ? 'bg-white/10 hover:bg-white/20 text-white/80 hover:text-white'
               : 'bg-slate-900/5 hover:bg-slate-900/10 text-slate-500 hover:text-slate-800'
@@ -1177,7 +1177,7 @@ const getTextClasses = (opt: Option): string => {
     textClass = photo ? 'text-white' : 'text-brand-900'
   }
 
-  return `flex-1 font-bold text-lg leading-snug ${textClass}`
+  return `quiz-option-text flex-1 font-bold text-lg leading-snug ${textClass}`
 }
 
 const getOptionText = (opt: Option): string => {

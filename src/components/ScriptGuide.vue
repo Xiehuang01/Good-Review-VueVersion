@@ -5,14 +5,14 @@
         {{ t('guide.title') }} <br class="sm:hidden" />
         <span :class="hasPhotoBg ? 'text-brand-300' : 'text-brand-600'">{{ t('guide.titleHighlight') }}</span>
       </h1>
-      <p class="text-lg text-slate-600/90 max-w-none mx-auto leading-relaxed px-4 font-medium sm:whitespace-nowrap">
+      <p class="text-lg text-slate-600/90 max-w-none mx-auto leading-relaxed px-4 font-medium lg:whitespace-nowrap">
         {{ t('guide.subtitle') }}
       </p>
     </div>
 
-    <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
+    <div class="guide-grid grid md:grid-cols-2 gap-6 sm:gap-8">
       <!-- Step 1: AI Prompt & 5-Type JSON Format -->
-      <div class="relative group">
+      <div class="guide-column relative group max-lg:min-w-0">
         <LiquidGlass
           :radius="32"
           :thickness="76"
@@ -43,7 +43,7 @@
 
           <div
             :class="[
-              'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold mb-5 w-fit',
+              'guide-types inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold mb-5 w-fit',
               hasPhotoBg
                 ? 'bg-white/[0.12] border-white/20 text-brand-100'
                 : 'bg-brand-50/70 border-brand-200/60 text-brand-700'
@@ -57,7 +57,7 @@
               <div class="absolute top-2.5 right-2.5">
                 <div class="bg-white/10 border border-white/15 text-[10px] text-sky-200 font-bold px-2 py-0.5 rounded-md tracking-wider">JSON</div>
               </div>
-              <pre class="text-sky-200 font-mono text-[11px] leading-relaxed overflow-x-auto custom-scrollbar m-0"><code>{{ jsonPreview }}</code></pre>
+              <pre class="guide-json-preview text-sky-200 font-mono text-[11px] leading-relaxed overflow-x-auto custom-scrollbar m-0"><code>{{ jsonPreview }}</code></pre>
             </div>
 
             <!-- Primary CTA + Skill download -->
@@ -84,7 +84,7 @@
               <p
                 data-testid="skill-install-hint"
                 :class="[
-                  'text-xs leading-relaxed font-medium text-center',
+                  'mobile-break-text text-xs leading-relaxed font-medium text-center',
                   hasPhotoBg ? 'text-white' : 'text-slate-600'
                 ]"
               >
@@ -101,7 +101,7 @@
       </div>
 
       <!-- Step 2: 3 Steps to Start -->
-      <div class="relative group">
+      <div class="guide-column relative group max-lg:min-w-0">
         <LiquidGlass
           :radius="32"
           :thickness="76"

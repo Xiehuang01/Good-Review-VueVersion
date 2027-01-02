@@ -49,7 +49,7 @@
         :specular-opacity="0.75"
         :specular-saturation="5.5"
         :tint="hasPhotoBg ? 'rgba(15, 20, 30, 0.62)' : 'rgba(255, 255, 255, 0.72)'"
-        :class="[hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800', 'lg-keep-tint fixed z-[10000] min-w-[200px] py-1.5 overflow-hidden animate-glass-in']"
+        :class="[hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800', 'custom-select-dropdown lg-keep-tint fixed z-[10000] min-w-[200px] py-1.5 overflow-hidden animate-glass-in']"
         @click.stop
       >
         <div class="max-h-60 overflow-y-auto relative z-10 px-1.5 space-y-0.5">

@@ -33,16 +33,16 @@
         :blur="hasPhotoBg ? 0.5 : 0.35"
         :tint="hasPhotoBg ? 'rgba(15, 20, 30, 0.26)' : 'rgba(255, 255, 255, 0.58)'"
         :specular-opacity="0.78"
-        class="lg-keep-tint sticky top-4 z-50 mx-4 sm:mx-8 mt-4 mb-4 transition-all"
+        class="app-nav lg-keep-tint sticky top-4 z-50 mx-4 sm:mx-8 mt-4 mb-4 transition-all"
         :class="{ 'nav--cc-open': showSettingsDropdown }"
       >
-        <div class="px-4 sm:px-7">
-          <div class="flex justify-between items-center h-14 sm:h-16">
+        <div class="app-nav__inner px-4 sm:px-7">
+          <div class="app-nav__row flex justify-between items-center h-14 sm:h-16">
             
             <!-- Logo Area -->
             <router-link 
               to="/"
-              class="flex items-center cursor-pointer group select-none flex-shrink-0"
+              class="app-nav__logo flex items-center cursor-pointer group select-none flex-shrink-0"
             >
               <img
                 :src="logoSrc"
@@ -64,7 +64,7 @@
             </router-link>
             
             <!-- Nav Items -->
-            <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <div class="app-nav__items flex items-center gap-1 sm:gap-2 flex-shrink-0">
               <router-link 
                 to="/"
                 :class="[
@@ -326,7 +326,7 @@
       <!-- Main Content -->
       <main ref="mainRef" :class="[
         'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 animate-glass-in pb-24 sm:pb-10 relative z-10',
-        hasPhotoBg ? 'custom-bg-text' : ''
+        hasPhotoBg ? 'custom-bg-text' : '', showSettingsDropdown ? 'main--settings-open' : ''
       ]">
         <router-view />
       </main>
@@ -336,7 +336,7 @@
     <Teleport to="body">
       <div 
         v-if="showGithubModal" 
-        class="fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4" 
+        class="mobile-modal-overlay fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4" 
         @click="showGithubModal = false"
       >
         <div
@@ -351,7 +351,7 @@
           :specular-opacity="0.78"
           :specular-saturation="5.5"
           :tint="hasPhotoBg ? 'rgba(14, 18, 28, 0.58)' : 'rgba(255, 255, 255, 0.68)'"
-          :class="[hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800', 'lg-keep-tint p-6 sm:p-8 max-w-md w-full relative animate-glass-in']"
+          :class="[hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800', 'mobile-modal lg-keep-tint p-6 sm:p-8 max-w-md w-full relative animate-glass-in']"
           @click.stop
         >
           <!-- Modal Header -->
@@ -368,7 +368,7 @@
               type="button"
               @click="showGithubModal = false"
               :class="[
-                'p-2 rounded-full transition-colors',
+                'mobile-touch-icon mobile-close p-2 rounded-full transition-colors',
                 hasPhotoBg ? 'hover:bg-white/15 text-white/60 hover:text-white' : 'hover:bg-slate-900/5 text-slate-400 hover:text-slate-700'
               ]"
             >
@@ -413,7 +413,7 @@
     <Teleport to="body">
       <div 
         v-if="showAIModal" 
-        class="fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4" 
+        class="mobile-modal-overlay fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center p-4" 
         @click="showAIModal = false"
       >
         <div
@@ -428,7 +428,7 @@
           :specular-opacity="0.78"
           :specular-saturation="5.5"
           :tint="hasPhotoBg ? 'rgba(14, 18, 28, 0.58)' : 'rgba(255, 255, 255, 0.68)'"
-          :class="[hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800', 'lg-keep-tint p-6 sm:p-8 max-w-md w-full relative animate-glass-in']"
+          :class="[hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800', 'mobile-modal lg-keep-tint p-6 sm:p-8 max-w-md w-full relative animate-glass-in']"
           @click.stop
         >
           <!-- Modal Header -->
@@ -445,7 +445,7 @@
               type="button"
               @click="showAIModal = false"
               :class="[
-                'p-2 rounded-full transition-colors',
+                'mobile-touch-icon mobile-close p-2 rounded-full transition-colors',
                 hasPhotoBg ? 'hover:bg-white/15 text-white/60 hover:text-white' : 'hover:bg-slate-900/5 text-slate-400 hover:text-slate-700'
               ]"
             >

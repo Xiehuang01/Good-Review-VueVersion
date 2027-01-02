@@ -8,7 +8,7 @@
     </div>
 
     <!-- The Monster Container -->
-    <div class="relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center">
+    <div class="import-monster relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center">
 
       <!-- Success Message (Burp) -->
       <div v-if="isFinished" class="absolute -top-20 z-50 animate-bounce flex flex-col items-center">
@@ -76,7 +76,7 @@
               :placeholder="t('import.namePlaceholder')"
               :disabled="isEating || isFinished"
               :class="[
-                'bg-transparent border-none outline-none text-sm font-bold w-40 sm:w-44 text-center',
+                'import-name bg-transparent border-none outline-none text-sm font-bold w-40 sm:w-44 text-center',
                 hasPhotoBg
                   ? 'text-white placeholder:text-white/60'
                   : 'text-slate-700 placeholder:text-slate-400'
@@ -86,7 +86,7 @@
         </div>
 
         <!-- Eyes -->
-        <div class="flex gap-8 mb-6 mt-4 z-20">
+        <div class="import-eyes flex gap-8 mb-6 mt-4 z-20">
           <div
             :class="[
               'w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center relative overflow-hidden transition-all',
@@ -167,7 +167,7 @@
             <div
               v-if="!jsonText && !isDragOver"
               :class="[
-                'absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-6 text-center',
+                'import-hint absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-6 text-center',
                 hasPhotoBg ? 'text-white/65' : 'text-slate-500/70'
               ]"
             >
@@ -190,7 +190,7 @@
         <!-- Glass Hands (Decoration) -->
         <div
           :class="[
-            'absolute -left-3.5 top-1/2 w-7 h-12 rounded-l-2xl -rotate-12 backdrop-blur-md border pointer-events-none',
+            'import-hand import-hand--left absolute -left-3.5 top-1/2 w-7 h-12 rounded-l-2xl -rotate-12 backdrop-blur-md border pointer-events-none',
             hasPhotoBg
               ? 'bg-white/[0.18] border-white/35 shadow-lg shadow-black/20'
               : 'bg-white/55 border-white/80 shadow-md shadow-slate-900/10'
@@ -198,7 +198,7 @@
         ></div>
         <div
           :class="[
-            'absolute -right-3.5 top-1/2 w-7 h-12 rounded-r-2xl rotate-12 backdrop-blur-md border pointer-events-none',
+            'import-hand import-hand--right absolute -right-3.5 top-1/2 w-7 h-12 rounded-r-2xl rotate-12 backdrop-blur-md border pointer-events-none',
             hasPhotoBg
               ? 'bg-white/[0.18] border-white/35 shadow-lg shadow-black/20'
               : 'bg-white/55 border-white/80 shadow-md shadow-slate-900/10'
@@ -236,7 +236,7 @@
           :specular-saturation="5"
           :tint="hasPhotoBg ? 'rgba(225, 29, 72, 0.38)' : 'rgba(255, 241, 242, 0.88)'"
           :class="[
-            'lg-keep-tint absolute right-2 sm:-right-8 top-14 sm:top-1/3 p-3.5 text-xs font-bold max-w-[200px] animate-fade-in z-50 border flex items-start gap-2',
+            'import-error lg-keep-tint absolute right-2 sm:-right-8 top-14 sm:top-1/3 p-3.5 text-xs font-bold max-w-[200px] animate-fade-in z-50 border flex items-start gap-2',
             hasPhotoBg
               ? 'text-rose-100 border-rose-300/45'
               : 'text-rose-700 border-rose-300/75'

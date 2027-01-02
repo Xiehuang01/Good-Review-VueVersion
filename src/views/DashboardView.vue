@@ -30,7 +30,7 @@
         :tint="hasPhotoBg ? 'rgba(14, 18, 28, 0.58)' : 'rgba(255, 255, 255, 0.68)'"
         :class="[
           hasPhotoBg ? 'lg-modal-dark text-white' : 'lg-modal-light text-slate-800',
-          'lg-keep-tint p-7 max-w-sm w-full animate-glass-in'
+          'mobile-modal lg-keep-tint p-7 max-w-sm w-full animate-glass-in'
         ]"
         @click.stop
       >
