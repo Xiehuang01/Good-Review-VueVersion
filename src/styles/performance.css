@@ -1,0 +1,217 @@
+/* Rendering optimizations: keep the glass surfaces, reduce repeated work. */
+.liquid-glass__backdrop,
+.liquid-glass__tint {
+  contain: paint;
+}
+
+/* Inner controls reuse the already-filtered backdrop of their parent glass.
+   Settings modules sit outside the navigation bar itself and retain their own glass. */
+.liquid-glass :is([class*="backdrop-blur"], .glass-button, .glass-panel, .glass-card, .glass-panel-light, .glass-input):not(.settings-dropdown *) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (max-width: 1023.98px) {
+  .liquid-glass--fallback > .liquid-glass__backdrop {
+    -webkit-backdrop-filter: blur(calc(var(--lg-fallback-blur, 18px) * 0.75)) saturate(1.5) brightness(1.04);
+    backdrop-filter: blur(calc(var(--lg-fallback-blur, 18px) * 0.75)) saturate(1.5) brightness(1.04);
+  }
+
+  :is(.glass-panel, .glass-panel-green, .glass-panel-yellow, .glass-panel-modal, .glass-panel-strong, .glass-panel-mobile, .glass-card, .glass-panel-light, .glass-button, .glass-input) {
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(1.4);
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(1.4);
+  }
+  .custom-bg-text :is(.glass-panel, .glass-card) {
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.9)) saturate(1.4) !important;
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.9)) saturate(1.4) !important;
+  }
+  .backdrop-blur-sm {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Keep backdrop-filter elements and their ancestors stationary. */
+main.animate-glass-in,
+.liquid-glass.animate-glass-in {
+  animation: none;
+}
+.liquid-glass.animate-glass-in > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint, .liquid-glass),
+main.animate-glass-in h1,
+main.animate-glass-in h2,
+main.animate-glass-in .liquid-glass > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint, .liquid-glass) {
+  animation: glass-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+main.animate-glass-in .liquid-glass .liquid-glass > * {
+  animation: none;
+}
+
+:is(main, .animate-fade-in, .animate-scale-in):has(.liquid-glass).animate-fade-in,
+:is(main, .animate-fade-in, .animate-scale-in):has(.liquid-glass).animate-scale-in,
+.liquid-glass:is(.animate-fade-in, .animate-scale-in) {
+  animation: perf-fade 0.3s ease-out both;
+}
+.animate-fade-in:has(.liquid-glass) .liquid-glass > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint, .liquid-glass) {
+  animation: perf-rise 0.4s ease-out;
+}
+[class*="backdrop-blur"]:is(.animate-scale-in, .animate-fade-in) {
+  animation: perf-fade 0.3s ease-out both;
+}
+[class*="backdrop-blur"].animate-scale-in > *,
+[class*="backdrop-blur"].animate-fade-in > * {
+  animation: perf-scale 0.3s ease-out;
+}
+
+@keyframes perf-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes perf-rise {
+  from { transform: translateY(10px); }
+  to { transform: none; }
+}
+@keyframes perf-scale {
+  from { transform: scale(0.95); }
+  to { transform: none; }
+}
+
+.bank-card,
+.liquid-glass:is(.quiz-exit, .import-antenna),
+.liquid-glass.quiz-close {
+  transform: none !important;
+}
+
+@media (hover: hover) {
+  .bank-card > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint, [aria-hidden="true"]),
+  .liquid-glass:is(.quiz-exit, .import-antenna, .quiz-close) > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint) {
+    transition: translate 0.25s ease;
+  }
+  .bank-card:hover > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint, [aria-hidden="true"]) {
+    translate: 0 -4px;
+  }
+  .liquid-glass:is(.quiz-exit, .import-antenna):hover > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint) {
+    translate: 0 -2px;
+  }
+  .liquid-glass.quiz-close:hover > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint) {
+    scale: 1.05;
+  }
+}
+
+button.cc-glass:active,
+label.cc-glass:active,
+:is(.liquid-glass, .glass-button, [class*="backdrop-blur"]):active,
+.liquid-glass.quiz-close:active {
+  transform: none !important;
+}
+:is(.liquid-glass, .glass-button, [class*="backdrop-blur"]):active > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint, .liquid-glass, .settings-dropdown) {
+  scale: 0.98;
+}
+
+.quiz-stat:hover {
+  transform: none !important;
+}
+
+/* Decorative importer motion is transferred to its eyes. */
+.import-monster > .liquid-glass.animate-chew,
+.import-monster > .liquid-glass.animate-shake {
+  animation: none;
+}
+.import-monster.import-monster--chew .import-eyes {
+  animation: perf-chew 0.4s ease-in-out infinite;
+}
+.import-monster.import-monster--shake .import-eyes {
+  animation: perf-shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+.import-monster.import-monster--idle:not(:hover):not(:focus-within) .import-eyes {
+  animation: perf-idle 1.5s ease-in-out 2;
+}
+.import-monster > .animate-bounce {
+  animation: none;
+}
+.import-monster > .animate-bounce > .liquid-glass > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint) {
+  animation: perf-bounce 1s ease-in-out 3;
+}
+.animate-blob {
+  animation-iteration-count: 2;
+}
+.trophy-bounce {
+  animation: perf-bounce 1s ease-in-out 3;
+}
+
+@keyframes perf-idle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(-2deg); }
+}
+@keyframes perf-chew {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.9); }
+}
+@keyframes perf-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+@keyframes perf-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+html.page-hidden *,
+html.page-hidden *::before,
+html.page-hidden *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+}
+
+
+/* The importer's name field is itself glass; animate only its inner content. */
+.liquid-glass.animate-glass-in > .import-antenna-wrap,
+main.animate-glass-in .liquid-glass > .import-antenna-wrap,
+.animate-fade-in:has(.liquid-glass) .liquid-glass > .import-antenna-wrap {
+  animation: none;
+}
+main.animate-glass-in .import-antenna-wrap .liquid-glass > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint) {
+  animation: glass-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bank-card:hover > *,
+  .liquid-glass:hover > * {
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+.liquid-glass--svg > .liquid-glass__backdrop--offscreen,
+.liquid-glass--fallback > .liquid-glass__backdrop--offscreen {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.import-monster > .liquid-glass.import-monster--swallowed {
+  animation: perf-swallow-fade 0.6s ease-in-out forwards;
+}
+.import-monster--swallowed > :not(.liquid-glass__defs, .liquid-glass__backdrop, .liquid-glass__tint) {
+  animation: perf-swallow 0.6s ease-in-out forwards;
+}
+@keyframes perf-swallow-fade {
+  to { opacity: 0; }
+}
+@keyframes perf-swallow {
+  50% { transform: scale(1.05); }
+  to { transform: scale(0.1); }
+}

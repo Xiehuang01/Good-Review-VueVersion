@@ -68,7 +68,7 @@
          hasPhotoBg ? 'ring-white/20' : 'ring-white/75',
          isPerfect ? 'bg-gradient-to-br from-accent-400 to-accent-500 text-white' : 'bg-brand-500 text-white'
        ]">
-          <Trophy v-if="isPerfect" :size="46" class="animate-bounce" />
+          <Trophy v-if="isPerfect" :size="46" class="animate-bounce trophy-bounce" />
           <LayoutDashboard v-else :size="40" />
        </div>
 
@@ -82,7 +82,7 @@
        <div :class="['grid gap-4 mb-10', results.unanswered > 0 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2']">
           <div
             :class="[
-              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group backdrop-blur-md',
               hasPhotoBg ? 'bg-sage-500/20 border-sage-400/35' : 'bg-sage-50/85 border-sage-200/80'
             ]"
           >
@@ -95,7 +95,7 @@
           </div>
           <div
             :class="[
-              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group backdrop-blur-md',
               hasPhotoBg ? 'bg-red-500/20 border-red-400/35' : 'bg-red-50/85 border-red-200/80'
             ]"
           >
@@ -109,7 +109,7 @@
           <div
             v-if="results.unanswered > 0"
             :class="[
-              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group hover:scale-[1.03] transition-transform backdrop-blur-md',
+              'quiz-stat p-6 rounded-3xl border flex flex-col items-center justify-center group backdrop-blur-md',
               hasPhotoBg ? 'bg-white/[0.12] border-white/20' : 'bg-slate-100/75 border-slate-200/80'
             ]"
           >
@@ -162,7 +162,7 @@
         :specular-opacity="0.75"
         :tint="hasPhotoBg ? 'rgba(15, 23, 42, 0.28)' : 'rgba(255, 255, 255, 0.55)'"
         :class="[
-          'quiz-exit lg-keep-tint group inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
+          'quiz-exit lg-keep-tint group inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold',
           hasPhotoBg ? 'text-white/95 hover:text-white' : 'text-slate-700 hover:text-brand-700'
         ]"
         @click="emit('exit')"
@@ -731,7 +731,7 @@
           :blur="0.45"
           :specular-opacity="0.78"
           tint="rgba(15, 23, 42, 0.45)"
-          class="lg-keep-tint absolute -top-3 -right-3 sm:top-4 sm:right-4 w-11 h-11 text-white hover:scale-105 active:scale-95 flex items-center justify-center transition-transform shadow-lg"
+          class="lg-keep-tint absolute -top-3 -right-3 sm:top-4 sm:right-4 w-11 h-11 text-white quiz-close flex items-center justify-center shadow-lg"
           @click="closeImageModal"
         >
           <X :size="20" :stroke-width="2.5" />
@@ -1135,7 +1135,7 @@ const getOptionClasses = (opt: Option): string => {
       : `border-brand-500/70 bg-brand-50/80 text-brand-900 ring-1 ring-brand-400/30 shadow-md ${cursorClass} backdrop-blur-md`
   }
 
-  return `relative p-5 rounded-2xl border-2 transition-all duration-200 flex items-start gap-4 group active:scale-[0.99] select-none ${containerClass}`
+  return `relative p-5 rounded-2xl border-2 transition-colors duration-200 flex items-start gap-4 group select-none ${containerClass}`
 }
 
 const getMarkerClasses = (opt: Option): string => {

@@ -150,9 +150,15 @@ const updateDropdownPosition = () => {
   }
 }
 
-const handleReposition = () => {
-  if (!isOpen.value) return
-  updateDropdownPosition()
+let repositionFrame = 0
+const handleReposition = (event?: Event) => {
+  if (!isOpen.value || repositionFrame) return
+  const dropdownEl = dropdownRef.value?.$el as HTMLElement | undefined
+  if (event?.target instanceof Node && dropdownEl?.contains(event.target)) return
+  repositionFrame = requestAnimationFrame(() => {
+    repositionFrame = 0
+    if (isOpen.value) updateDropdownPosition()
+  })
 }
 
 const handleClickOutside = (event: MouseEvent) => {
@@ -177,7 +183,7 @@ onMounted(() => {
   document.addEventListener('click', handleClickOutside, true)
   document.addEventListener('keydown', handleEscape)
   window.addEventListener('resize', handleReposition)
-  window.addEventListener('scroll', handleReposition, true)
+  window.addEventListener('scroll', handleReposition, { capture: true, passive: true })
 })
 
 onUnmounted(() => {
@@ -185,5 +191,6 @@ onUnmounted(() => {
   document.removeEventListener('keydown', handleEscape)
   window.removeEventListener('resize', handleReposition)
   window.removeEventListener('scroll', handleReposition, true)
+  cancelAnimationFrame(repositionFrame)
 })
 </script>

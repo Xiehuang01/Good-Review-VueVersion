@@ -2,7 +2,7 @@
   <div 
     class="fixed inset-0 w-full h-[100dvh] font-sans text-slate-800 overflow-hidden"
     :class="hasPhotoBg ? 'bg-slate-950' : 'bg-paper-100'"
-    :style='activeBackground ? { backgroundImage: `url("${activeBackground}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", transition: "background-image 0.6s ease" } : {}'
+    :style='activeBackground ? { backgroundImage: activeBackgroundCss, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : {}'
   >
     
     <!-- Custom Background Image Overlay (if image exists) -->
@@ -19,7 +19,7 @@
     <!-- Scrollable Container -->
     <div 
       ref="scrollContainerRef"
-      class="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pb-safe scroll-smooth"
+      class="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden pb-safe motion-safe:scroll-smooth"
       @click="showSettingsDropdown = false"
     >
       <!-- Glass Navigation -->
@@ -202,7 +202,7 @@
                       <div class="flex items-start gap-2">
                         <div
                           class="w-11 h-11 rounded-xl bg-cover bg-center ring-1 ring-white/30 shrink-0 shadow-md"
-                          :style='activeBackground ? { backgroundImage: `url("${activeBackground}")` } : { background: "#F4F1EC" }'
+                          :style='activeBackground ? { backgroundImage: activeBackgroundCss } : { background: "#F4F1EC" }'
                         />
                       </div>
                       <div class="min-w-0">
@@ -564,7 +564,7 @@ import { useAppearance } from './composables/useAppearance'
 import LiquidGlass from './components/LiquidGlass.vue'
 import { enterRise, leaveSink } from './utils/motion'
 import { setGlassBlur } from './utils/liquidGlass'
-import { WALLPAPERS, wallpaperUrl, randomWallpaperIndex } from './constants/wallpapers'
+import { WALLPAPERS, wallpaperCandidate, wallpaperBoot, wallpaperCss, preloadWallpaper, randomWallpaperIndex, MOBILE_WALLPAPER_QUERY, type WallpaperFormat } from './constants/wallpapers'
 
 // Language context
 const { language, setLanguage, t } = provideLanguage()
@@ -664,11 +664,13 @@ const wallpaperFailed = ref(false)
 const currentWallpaper = computed(() =>
   wallpaperFailed.value || wallpaperIndex.value === null ? null : WALLPAPERS[wallpaperIndex.value] ?? null
 )
+const wallpaperSource = ref<string | null>(null)
 const activeBackground = computed<string | null>(() =>
-  backgroundImage.value || (currentWallpaper.value ? wallpaperUrl(currentWallpaper.value) : null)
+  backgroundImage.value || (currentWallpaper.value ? wallpaperSource.value : null)
 )
+const activeBackgroundCss = computed(() => activeBackground.value ? wallpaperCss(activeBackground.value) : '')
 // 只要背后是照片（自定义或默认壁纸），就使用照片模式的文字/玻璃样式
-const hasPhotoBg = computed(() => !!activeBackground.value)
+const hasPhotoBg = computed(() => !!activeBackground.value || (!!currentWallpaper.value && wallpaperSource.value === null))
 const { setHasPhotoBg } = useAppearance()
 watchEffect(() => {
   setHasPhotoBg(hasPhotoBg.value)
@@ -680,26 +682,44 @@ const loadWallpaper = (index: number) => {
   const w = WALLPAPERS[index]
   if (!w) return
   const requestId = ++wallpaperRequestId
+  const initial = wallpaperBoot()?.format ?? 'jpg'
+  const formats: WallpaperFormat[] = initial === 'avif' ? ['avif', 'webp', 'jpg'] : initial === 'webp' ? ['webp', 'jpg'] : ['jpg']
   const img = new Image()
-  img.onload = () => {
-    if (requestId !== wallpaperRequestId) return
-    wallpaperIndex.value = index
-    wallpaperFailed.value = false
-    updateGlassBlur()
-  }
-  img.onerror = () => {
-    if (requestId !== wallpaperRequestId) return
-    // 图片加载失败时退回到纸色背景 + 光斑
-    if (index === wallpaperIndex.value) {
-      wallpaperFailed.value = true
+  img.decoding = 'async'
+  let attempt = 0
+  const start = () => {
+    const url = wallpaperCandidate(w, formats[attempt])
+    preloadWallpaper(url)
+    img.onload = () => {
+      if (requestId !== wallpaperRequestId) return
+      wallpaperSource.value = url
+      wallpaperIndex.value = index
+      wallpaperFailed.value = false
       updateGlassBlur()
     }
+    img.onerror = () => {
+      if (requestId !== wallpaperRequestId) return
+      if (attempt + 1 < formats.length) {
+        attempt++
+        const boot = wallpaperBoot()
+        if (boot) boot.format = formats[attempt]
+        start()
+        return
+      }
+      // 图片加载失败时退回到纸色背景 + 光斑
+      if (index === wallpaperIndex.value) {
+        wallpaperFailed.value = true
+        updateGlassBlur()
+      }
+    }
+    img.src = url
   }
-  img.src = wallpaperUrl(w)
+  start()
 }
 
 const ensureDefaultWallpaper = () => {
-  const targetIndex = wallpaperIndex.value ?? randomWallpaperIndex()
+  const initial = wallpaperBoot()?.index
+  const targetIndex = wallpaperIndex.value ?? initial ?? randomWallpaperIndex()
   wallpaperIndex.value = targetIndex
   loadWallpaper(targetIndex)
 }
@@ -708,6 +728,13 @@ const shuffleWallpaper = () => {
   // 预加载完成后再切换，避免闪白
   loadWallpaper(randomWallpaperIndex(wallpaperIndex.value ?? -1))
 }
+
+const wallpaperMedia = window.matchMedia(MOBILE_WALLPAPER_QUERY)
+const onWallpaperMediaChange = () => {
+  if (!backgroundImage.value && wallpaperIndex.value !== null) loadWallpaper(wallpaperIndex.value)
+}
+onMounted(() => wallpaperMedia.addEventListener('change', onWallpaperMediaChange))
+onUnmounted(() => wallpaperMedia.removeEventListener('change', onWallpaperMediaChange))
 
 // 毛玻璃模糊程度状态 (0-100)
 const glassBlurIntensity = ref<number>(50)

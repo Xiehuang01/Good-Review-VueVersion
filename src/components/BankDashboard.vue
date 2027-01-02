@@ -42,7 +42,7 @@
         :specular-opacity="0.75"
         :specular-saturation="5.5"
         tint="rgba(255, 255, 255, 0.36)"
-        class="bank-card p-6 flex flex-col h-full group transition-transform duration-300 hover:-translate-y-1 overflow-hidden"
+        class="bank-card p-6 flex flex-col h-full group overflow-hidden"
       >
         <!-- Glossy shine effect -->
         <div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>

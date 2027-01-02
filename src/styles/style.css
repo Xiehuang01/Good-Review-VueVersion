@@ -4,7 +4,7 @@
 
 /* Animation performance hint & delay helpers (keyframes live in tailwind.config.js) */
 .animate-blob {
-  will-change: transform;
+  will-change: auto;
 }
 
 .animation-delay-1000 {
@@ -501,17 +501,8 @@
   box-sizing: border-box;
 }
 
-/* 优化动画性能 */
-.animate-blob,
-.glass-panel,
-.glass-card,
-.glass-panel-modal,
-.glass-panel-light {
-  /* 启用GPU加速 */
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  perspective: 1000px;
-}
+/* 不给玻璃元素设置常驻的 transform */
+
 
 /* 减少不必要的重绘 */
 img {

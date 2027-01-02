@@ -75,7 +75,7 @@
               <button
                 type="button"
                 @click="handleDownloadSkill"
-                class="w-full py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
+                class="w-full py-3 px-3 rounded-2xl glass-button text-brand-700 font-bold text-sm flex items-center justify-center gap-2"
               >
                 <CheckCircle2 v-if="downloadedSkill" :size="17" class="shrink-0" />
                 <Download v-else :size="17" class="shrink-0" />
@@ -192,18 +192,12 @@
 
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
-import { strToU8, zipSync, type Zippable } from 'fflate'
 import { Clipboard, CheckCircle2, Sparkles, ArrowDownCircle, Database, Download } from '@/components/icons'
 import LiquidGlass from './LiquidGlass.vue'
 import { useLanguage } from '../composables/useLanguage'
 import { useAppearance } from '../composables/useAppearance'
 import { buildAIPrompt } from '@/utils/questionParser'
 const skillFolder = 'good-review-bank-generator'
-const skillFiles = import.meta.glob<string>(
-  ['../../.agents/skills/good-review-bank-generator/**/*', '!../../.agents/skills/good-review-bank-generator/**/.DS_Store'],
-  { query: '?raw', import: 'default', eager: true }
-)
-
 const { t, language } = useLanguage()
 const { hasPhotoBg } = useAppearance()
 const copiedPrompt = ref(false)
@@ -265,25 +259,15 @@ const handleCopyPrompt = async () => {
   }, 2000)
 }
 
-const handleDownloadSkill = () => {
-  const marker = '/' + skillFolder + '/'
-  const files: Zippable = {}
-  const paths = Object.keys(skillFiles).sort((a, b) => {
-    const aMain = a.endsWith(marker + 'SKILL.md')
-    const bMain = b.endsWith(marker + 'SKILL.md')
-    if (aMain !== bMain) return aMain ? -1 : 1
-    return a.localeCompare(b)
-  })
-  for (const path of paths) {
-    const relativePath = path.slice(path.indexOf(marker) + marker.length)
-    files[skillFolder + '/' + relativePath] = strToU8(skillFiles[path])
+const handleDownloadSkill = async () => {
+  let archive: Uint8Array<ArrayBuffer>
+  try {
+    const { createSkillArchive } = await import('@/utils/skillArchive')
+    archive = new Uint8Array(createSkillArchive(skillFolder))
+  } catch (e) {
+    console.error('Failed to create skill archive:', e)
+    return
   }
-  const archive = zipSync(files, {
-    level: 6,
-    mtime: new Date(),
-    os: 3,
-    attrs: 0o100644 << 16
-  })
   const blob = new Blob([archive], { type: 'application/zip' })
   const url = URL.createObjectURL(blob)
   let link: HTMLAnchorElement | null = null

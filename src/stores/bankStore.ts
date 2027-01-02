@@ -1,6 +1,33 @@
 import { ref, computed } from 'vue'
 import type { QuestionBank, QuestionItem } from '@/types/types'
-import { DEFAULT_BANKS } from '@/constants/constants'
+let DEFAULT_BANKS: QuestionBank[] = []
+let defaultBanksUnavailable = false
+
+export async function prepareDefaultBanks(): Promise<void> {
+  let needed = false
+  try {
+    const version = localStorage.getItem('cx_quiz_version')
+    const saved = localStorage.getItem('cx_quiz_banks')
+    if (saved === null || version !== '1.0.1') needed = true
+    else {
+      try {
+        needed = !Array.isArray(JSON.parse(saved))
+      } catch {
+        needed = true
+      }
+    }
+  } catch {
+    needed = true
+  }
+  if (needed) {
+    try {
+      DEFAULT_BANKS = (await import('@/constants/constants')).DEFAULT_BANKS
+    } catch (e) {
+      console.error('Failed to load default banks:', e)
+      defaultBanksUnavailable = true
+    }
+  }
+}
 
 // 版本号，每次更新题库时递增
 const DATA_VERSION = '1.0.1'
@@ -26,6 +53,8 @@ const isUserBank = (item: unknown): item is QuestionBank => {
 
 // 保存到localStorage，始终持久化（包含空数组 []）
 const saveBanks = (): boolean => {
+  // Preserve saved data if the default banks could not be downloaded.
+  if (defaultBanksUnavailable && DEFAULT_BANKS.length === 0) return false
   try {
     localStorage.setItem(STORAGE_BANKS_KEY, JSON.stringify(banks.value))
     return true
@@ -36,6 +65,7 @@ const saveBanks = (): boolean => {
 }
 
 const saveVersion = (): void => {
+  if (defaultBanksUnavailable && DEFAULT_BANKS.length === 0) return
   try {
     localStorage.setItem(STORAGE_VERSION_KEY, DATA_VERSION)
   } catch (e) {

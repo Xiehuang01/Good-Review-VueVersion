@@ -8,7 +8,8 @@
     </div>
 
     <!-- The Monster Container -->
-    <div class="import-monster relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center">
+    <div :class="['import-monster relative mt-10 w-full max-w-lg aspect-[4/5] sm:aspect-square flex items-center justify-center',
+      isShaking ? 'import-monster--shake' : isEating ? 'import-monster--chew' : isFinished ? '' : 'import-monster--idle']">
 
       <!-- Success Message (Burp) -->
       <div v-if="isFinished" class="absolute -top-20 z-50 animate-bounce flex flex-col items-center">
@@ -48,17 +49,12 @@
         :specular-saturation="5.5"
         :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.24)' : 'rgba(255, 255, 255, 0.38)'"
         :class="[
-          'relative w-full h-full flex flex-col items-center p-7 sm:p-8 transition-all duration-300',
-          isShaking
-            ? 'animate-shake'
-            : isEating
-              ? 'animate-chew'
-              : 'animate-wobble-slow hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]',
-          isFinished ? 'animate-swallow' : ''
+          'relative w-full h-full flex flex-col items-center p-7 sm:p-8',
+          isFinished ? 'import-monster--swallowed' : ''
         ]"
       >
         <!-- Antenna / Name Input -->
-        <div class="absolute -top-6 w-full flex justify-center z-20">
+        <div class="import-antenna-wrap absolute -top-6 w-full flex justify-center z-20">
           <LiquidGlass
             radius="pill"
             :thickness="56"
@@ -67,7 +63,7 @@
             :specular-opacity="0.72"
             :specular-saturation="5"
             :tint="hasPhotoBg ? 'rgba(20, 28, 42, 0.44)' : 'rgba(255, 255, 255, 0.68)'"
-            class="lg-keep-tint px-4 py-2 flex items-center gap-2 transform hover:-translate-y-1 transition-transform"
+            class="import-antenna lg-keep-tint px-4 py-2 flex items-center gap-2"
           >
             <Sparkles :size="14" :class="hasPhotoBg ? 'text-brand-300 shrink-0' : 'text-brand-500 shrink-0'" />
             <input
@@ -365,25 +361,41 @@ const clearAllTimers = () => {
 }
 
 // Eye tracking logic
+let eyeResizeObserver: ResizeObserver | null = null
+const eyeReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+let eyeFrame = 0
+let pointerX = 0
+let pointerY = 0
+let eyeBounds: DOMRect | null = null
+const invalidateEyeBounds = () => { eyeBounds = null }
+
 const handleMouseMove = (e: MouseEvent) => {
-  if (!containerRef.value) return
-  
-  const rect = containerRef.value.getBoundingClientRect()
+  if (!containerRef.value || document.hidden) return
+  if (eyeReducedMotion.matches) return
+  pointerX = e.clientX
+  pointerY = e.clientY
+  if (!eyeFrame) eyeFrame = requestAnimationFrame(updateEyes)
+}
+
+const updateEyes = () => {
+  eyeFrame = 0
+  if (!containerRef.value || document.hidden) return
+  if (!eyeBounds) eyeBounds = containerRef.value.getBoundingClientRect()
+  const rect = eyeBounds
   const centerX = rect.left + rect.width / 2
   const centerY = rect.top + 100 // approximate eye level
   
-  const dx = e.clientX - centerX
-  const dy = e.clientY - centerY
+  const dx = pointerX - centerX
+  const dy = pointerY - centerY
   
   // Limit movement radius
   const maxMove = 10
   const angle = Math.atan2(dy, dx)
   const dist = Math.min(Math.sqrt(dx * dx + dy * dy) / 20, maxMove)
   
-  pupilPos.value = {
-    x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist
-  }
+  const x = Math.round(Math.cos(angle) * dist * 10) / 10
+  const y = Math.round(Math.sin(angle) * dist * 10) / 10
+  if (x !== pupilPos.value.x || y !== pupilPos.value.y) pupilPos.value = { x, y }
 }
 
 const resolveBankName = (parsed: ParsedBankPayload, fileName?: string): string => {
@@ -532,11 +544,23 @@ const shakeMonster = () => {
 }
 
 onMounted(() => {
-  window.addEventListener('mousemove', handleMouseMove)
+  window.addEventListener('mousemove', handleMouseMove, { passive: true })
+  window.addEventListener('scroll', invalidateEyeBounds, { passive: true, capture: true })
+  window.addEventListener('resize', invalidateEyeBounds, { passive: true })
+  if (containerRef.value && typeof ResizeObserver !== 'undefined') {
+    eyeResizeObserver = new ResizeObserver(invalidateEyeBounds)
+    eyeResizeObserver.observe(containerRef.value)
+  }
 })
+
+
 
 onUnmounted(() => {
   window.removeEventListener('mousemove', handleMouseMove)
+  window.removeEventListener('scroll', invalidateEyeBounds, true)
+  window.removeEventListener('resize', invalidateEyeBounds)
+  eyeResizeObserver?.disconnect()
+  cancelAnimationFrame(eyeFrame)
   clearAllTimers()
 })
 </script>

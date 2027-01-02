@@ -58,10 +58,6 @@
   main.main--settings-open {
     opacity: 0.15;
   }
-  .settings-dropdown .liquid-glass--svg > .liquid-glass__backdrop {
-    backdrop-filter: var(--lg-filter) blur(3px);
-    -webkit-backdrop-filter: var(--lg-filter) blur(3px);
-  }
   .settings-dropdown .cc-sub {
     color: rgba(255, 255, 255, 0.92);
   }
