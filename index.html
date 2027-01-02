@@ -1,6 +1,42 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
   <head>
+    <script>(function () {
+  var files = ["sainte-marie-sunset.jpg","rolling-clouds.jpg","golden-gate-purple-sunset.jpg","colorful-aurora-houghton.jpg","saskatchewan-pink-sunset.jpg","dutch-red-tulips.jpg","hong-kong-harbour-dusk.jpg","claremont-autumn-lake.jpg","purple-crimson-sunset.jpg","alpine-mountain-lake.jpg","lavender-valley-mount-hood.jpg","dramatic-coastal-sunset.jpg"];
+  var base = '/Good-Review-VueVersion/images/wallpapers/';
+  var ua = navigator.userAgent;
+  var format = 'jpg';
+  var m;
+  if (!/CriOS|FxiOS|EdgiOS/.test(ua) && (m = ua.match(/(?:Chrome|Chromium)\/(\d+)/))) {
+    format = +m[1] >= 85 ? 'avif' : 'webp';
+  } else if ((m = ua.match(/Firefox\/(\d+)/)) && !/FxiOS/.test(ua)) {
+    format = +m[1] >= 93 ? 'avif' : (+m[1] >= 65 ? 'webp' : 'jpg');
+  } else {
+    var ios = ua.match(/(?:iPhone|iPad|iPod).*OS (\d+)[_ .](\d+)/);
+    var safari = ua.match(/Version\/(\d+)(?:\.(\d+))?.*Safari/);
+    var v = ios ? (+ios[1] + (+ios[2]) / 100) : safari ? (+safari[1] + (+(safari[2] || 0)) / 100) : 0;
+    if (v >= 16.4) format = 'avif';
+    else if (v >= 14) format = 'webp';
+  }
+  var custom = false;
+  try { custom = !!localStorage.getItem('background-image'); } catch (e) {}
+  var index = custom ? null : Math.floor(Math.random() * files.length);
+  var size = window.matchMedia('(max-width: 1023.98px)').matches ? 'mobile' : 'desktop';
+  var initialUrl = null;
+  if (index !== null) {
+    initialUrl = format === 'jpg' ? base + files[index] : base + 'optimized/' + files[index].replace(/\.jpg$/, '') + '-' + size + '.' + format;
+    var link = document.createElement('link');
+    link.id = 'current-wallpaper-preload';
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = initialUrl;
+    link.setAttribute('fetchpriority', 'high');
+    if (format !== 'jpg') link.type = 'image/' + format;
+    document.head.appendChild(link);
+  }
+  window.__grWallpaper = { index: index, initialUrl: initialUrl, size: size, format: format };
+})();</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Good Review</title>
@@ -83,9 +119,9 @@
   /* Glass effects are now defined in src/styles/style.css */
 
 </style>
-  <script type="module" crossorigin src="/Good-Review-VueVersion/assets/index-en4-GBGY.js"></script>
-  <link rel="modulepreload" crossorigin href="/Good-Review-VueVersion/assets/vendor-eTAVxYF_.js">
-  <link rel="stylesheet" crossorigin href="/Good-Review-VueVersion/assets/index-D1uYbbK6.css">
+  <script type="module" crossorigin src="/Good-Review-VueVersion/assets/index-DnfPqToS.js"></script>
+  <link rel="modulepreload" crossorigin href="/Good-Review-VueVersion/assets/vendor-CCTkzoqI.js">
+  <link rel="stylesheet" crossorigin href="/Good-Review-VueVersion/assets/index-DW5kQ07A.css">
 </head>
   <body class="text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900">
     <div id="app"></div>
